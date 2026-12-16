@@ -4,7 +4,12 @@ import { responseSchema } from './responseSchema.js';
 import { documentToParts } from '../../utils/fileText.js';
 import { AppError } from '../../utils/errorHandler.js';
 
-export const AI_MODEL = 'gemini-2.5-flash';
+// The PRD named gemini-2.5-flash, but Google closed it to new API keys.
+// Both models below were tested with this prompt and schema; .env can override them.
+export const AI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash';
+// Faster but less accurate; used only for retries when the main model is busy or slow.
+export const FALLBACK_MODEL = process.env.GEMINI_FALLBACK_MODEL || 'gemini-3.5-flash-lite';
+
 const TIMEOUT_MS = 45_000;
 const MAX_RETRIES = 2;
 const RETRYABLE_STATUS = new Set([429, 503]);
@@ -22,22 +27,25 @@ function isRetryable(error) {
   return error.name === 'AbortError' || error.isTimeout || RETRYABLE_STATUS.has(error.status);
 }
 
+// Flash models accept "no thinking" (fast, goal: under 30 s); Flash-Lite rejects that setting.
+const thinkingConfigFor = (model) => (model.includes('lite') ? undefined : { thinkingBudget: 0 });
+
 /** One Gemini call that is aborted after 45 seconds. */
-async function callGeminiOnce(contents) {
+async function callGeminiOnce(model, contents) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const thinkingConfig = thinkingConfigFor(model);
 
   try {
     const response = await getClient().models.generateContent({
-      model: AI_MODEL,
+      model,
       contents,
       config: {
         systemInstruction: SYSTEM_INSTRUCTION,
         temperature: 0,
         responseMimeType: 'application/json',
         responseSchema,
-        // No "thinking" tokens: keeps each comparison fast (goal: under 30 seconds).
-        thinkingConfig: { thinkingBudget: 0 },
+        ...(thinkingConfig ? { thinkingConfig } : {}),
         abortSignal: controller.signal,
       },
     });
@@ -50,24 +58,35 @@ async function callGeminiOnce(contents) {
   }
 }
 
-/** Calls Gemini with up to 2 retries on timeout, 429 or 503. */
+/**
+ * Calls Gemini with up to 2 retries on timeout, 429 or 503.
+ * The first try uses the main model; retries use the fallback model.
+ * Returns { raw, model } so the saved comparison records which model answered.
+ */
 async function callGeminiWithRetry(contents) {
   for (let attempt = 0; ; attempt++) {
+    const model = attempt === 0 ? AI_MODEL : FALLBACK_MODEL;
     try {
-      return await callGeminiOnce(contents);
+      return { raw: await callGeminiOnce(model, contents), model };
     } catch (error) {
-      if (attempt >= MAX_RETRIES || !isRetryable(error)) throw toFriendlyError(error);
+      if (attempt >= MAX_RETRIES || !isRetryable(error)) throw toFriendlyError(error, model);
+      console.warn(`Gemini ${model} attempt ${attempt + 1} failed (${error.isTimeout ? 'timeout' : error.status}); retrying with ${FALLBACK_MODEL}`);
       await sleep(1000 * 2 ** attempt); // 1s, then 2s
     }
   }
 }
 
-function toFriendlyError(error) {
+function toFriendlyError(error, model) {
   if (error instanceof AppError) return error;
   if (error.isTimeout) return new AppError('The AI took too long to respond. Please try again.', 504);
-  if (error.status === 429) return new AppError('The AI service is busy right now. Please try again in a minute.', 503);
+  if (RETRYABLE_STATUS.has(error.status)) {
+    return new AppError('The AI service is busy right now. Please try again in a minute.', 503);
+  }
   if (error instanceof SyntaxError) return new AppError('The AI returned an unreadable answer. Please try again.', 502);
   console.error('Gemini error:', error);
+  if (error.status === 404) {
+    return new AppError(`The AI model "${model}" is not available. Set GEMINI_MODEL in the backend .env.`, 502);
+  }
   return new AppError('The AI service failed. Please try again.', 502);
 }
 
@@ -128,10 +147,10 @@ export async function analyzeMatch({ jdFile, jdText, resumeFile }) {
     },
   ];
 
-  const raw = await callGeminiWithRetry(contents);
+  const { raw, model } = await callGeminiWithRetry(contents);
 
   if (!raw.isJobDescription) throw new AppError("This doesn't look like a job description", 422);
   if (!raw.isResume) throw new AppError("This doesn't look like a resume", 422);
 
-  return normalizeAnalysis(raw);
+  return { ...normalizeAnalysis(raw), model };
 }

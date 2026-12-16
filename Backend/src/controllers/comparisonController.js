@@ -3,7 +3,7 @@ import Comparison from '../models/Comparison.js';
 import { AppError, asyncHandler } from '../utils/errorHandler.js';
 import { validateComparisonInput, listQuerySchema, firstZodMessage } from '../utils/validators.js';
 import { calculateScore } from '../utils/scoreCalculator.js';
-import { analyzeMatch, AI_MODEL } from '../services/ai/matchService.js';
+import { analyzeMatch } from '../services/ai/matchService.js';
 import { uploadBuffer, deleteFile } from '../config/cloudinary.js';
 
 const VERDICT_FILTER = {
@@ -88,7 +88,7 @@ export const createComparison = asyncHandler(async (req, res) => {
         summary: analysis.summary,
         suggestions: analysis.suggestions,
       },
-      aiModel: AI_MODEL,
+      aiModel: analysis.model,
       durationMs: Date.now() - startedAt,
     });
     res.status(201).json({ success: true, comparison });

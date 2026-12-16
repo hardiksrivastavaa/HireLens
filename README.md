@@ -2,7 +2,7 @@
 
 Upload a Job Description and a Resume; AI checks every JD skill against the resume (with evidence) and the backend computes an explainable **Match Score (0–100)** and **Verdict**. Every comparison is saved to your account.
 
-- **Backend:** Node.js 20+, Express 4, MongoDB (Mongoose), Gemini (`gemini-2.5-flash`), Cloudinary, JWT in an httpOnly cookie
+- **Backend:** Node.js 20+, Express 4, MongoDB (Mongoose), Gemini (`gemini-3.5-flash`), Cloudinary, JWT in an httpOnly cookie
 - **Frontend:** React 19, Vite 7, Tailwind CSS 4, React Router 7
 
 > The AI never sets the score. Gemini returns a status per skill (matched / similar / partial / missing) plus experience and qualification facts; `Backend/src/utils/scoreCalculator.js` turns those into the score with fixed weights.
@@ -52,6 +52,8 @@ Fill in `Backend/.env`:
 | `JWT_SECRET` | a long random string, e.g. output of `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` |
 | `CLIENT_URL` | `http://localhost:5173` |
 | `GEMINI_API_KEY` | from Google AI Studio |
+| `GEMINI_MODEL` | `gemini-3.5-flash` (optional; the PRD's `gemini-2.5-flash` is closed to new API keys) |
+| `GEMINI_FALLBACK_MODEL` | `gemini-3.5-flash-lite` (optional; used for retries when the main model is busy or slow) |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | from Cloudinary |
 
 ```bash
