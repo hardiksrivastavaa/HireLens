@@ -1,0 +1,61 @@
+import { lazy, Suspense } from 'react';
+import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
+import { Loader2 } from 'lucide-react';
+import { useAuth } from '../context/AuthContext.jsx';
+import AppLayout from '../components/AppLayout.jsx';
+
+// Each page loads on demand, so charts and PDF code are only downloaded when needed.
+const Login = lazy(() => import('../pages/Login.jsx'));
+const Register = lazy(() => import('../pages/Register.jsx'));
+const Dashboard = lazy(() => import('../pages/Dashboard.jsx'));
+const NewComparison = lazy(() => import('../pages/NewComparison.jsx'));
+const ComparisonResult = lazy(() => import('../pages/ComparisonResult.jsx'));
+const History = lazy(() => import('../pages/History.jsx'));
+const NotFound = lazy(() => import('../pages/NotFound.jsx'));
+
+function FullPageLoader() {
+  return (
+    <div className="flex min-h-screen items-center justify-center">
+      <Loader2 className="size-8 animate-spin text-brand-600" aria-label="Loading" />
+    </div>
+  );
+}
+
+/** Only for logged-in users; others go to /login. */
+function ProtectedRoute() {
+  const { user, checking } = useAuth();
+  if (checking) return <FullPageLoader />;
+  return user ? <Outlet /> : <Navigate to="/login" replace />;
+}
+
+/** Only for logged-out users; others go to the dashboard. */
+function GuestRoute() {
+  const { user, checking } = useAuth();
+  if (checking) return <FullPageLoader />;
+  return user ? <Navigate to="/dashboard" replace /> : <Outlet />;
+}
+
+export default function AppRoutes() {
+  return (
+    <Suspense fallback={<FullPageLoader />}>
+      <Routes>
+        <Route element={<GuestRoute />}>
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+        </Route>
+
+        <Route element={<ProtectedRoute />}>
+          <Route element={<AppLayout />}>
+            <Route path="/" element={<Navigate to="/dashboard" replace />} />
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/compare" element={<NewComparison />} />
+            <Route path="/comparisons/:id" element={<ComparisonResult />} />
+            <Route path="/history" element={<History />} />
+          </Route>
+        </Route>
+
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </Suspense>
+  );
+}

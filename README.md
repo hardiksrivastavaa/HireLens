@@ -1,0 +1,143 @@
+# HireLens: JD vs Resume AI Matcher
+
+Upload a Job Description and a Resume; AI checks every JD skill against the resume (with evidence) and the backend computes an explainable **Match Score (0–100)** and **Verdict**. Every comparison is saved to your account.
+
+- **Backend:** Node.js 20+, Express 4, MongoDB (Mongoose), Gemini (`gemini-2.5-flash`), Cloudinary, JWT in an httpOnly cookie
+- **Frontend:** React 19, Vite 7, Tailwind CSS 4, React Router 7
+
+> The AI never sets the score. Gemini returns a status per skill (matched / similar / partial / missing) plus experience and qualification facts; `Backend/src/utils/scoreCalculator.js` turns those into the score with fixed weights.
+
+---
+
+## 1. Prerequisites
+
+- Node.js **20.19 or newer** (`node -v`)
+- A free **MongoDB Atlas** cluster
+- A **Gemini API key** (Google AI Studio)
+- A free **Cloudinary** account
+
+## 2. Get the keys
+
+### MongoDB Atlas
+1. Sign in at <https://cloud.mongodb.com> and create a free **M0** cluster.
+2. **Database Access** → add a database user with a password.
+3. **Network Access** → add your IP (or `0.0.0.0/0` for a demo).
+4. **Connect → Drivers** → copy the connection string, put in your password and add a database name, e.g.
+   `mongodb+srv://user:pass@cluster0.xxxxx.mongodb.net/hirelens?retryWrites=true&w=majority`
+
+### Gemini API key
+1. Go to <https://aistudio.google.com/apikey> and click **Create API key**.
+2. Copy the key into `GEMINI_API_KEY`.
+
+### Cloudinary
+1. Sign in at <https://cloudinary.com> → **Dashboard** (or **Settings → API Keys**).
+2. Copy **Cloud name**, **API Key** and **API Secret**.
+3. Raw (PDF/DOCX) delivery must be allowed for the **View resume / View JD** links: in **Settings → Security**, make sure *"Allow delivery of PDF and ZIP files"* is enabled.
+
+## 3. Run the backend
+
+```bash
+cd Backend
+npm install
+cp .env.example .env      # Windows PowerShell: Copy-Item .env.example .env
+```
+
+Fill in `Backend/.env`:
+
+| Variable | Example |
+|---|---|
+| `PORT` | `5000` |
+| `NODE_ENV` | `development` |
+| `MONGO_URI` | your Atlas connection string |
+| `JWT_SECRET` | a long random string, e.g. output of `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` |
+| `CLIENT_URL` | `http://localhost:5173` |
+| `GEMINI_API_KEY` | from Google AI Studio |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | from Cloudinary |
+
+```bash
+npm run dev      # http://localhost:5000  (health check: /api/health)
+npm test         # unit tests (score calculator + input validation)
+npm run lint     # ESLint 9
+```
+
+## 4. Run the frontend
+
+```bash
+cd Frontend
+npm install
+cp .env.example .env      # VITE_API_URL=http://localhost:5000/api
+npm run dev               # http://localhost:5173
+npm run build             # production build in dist/
+```
+
+## 5. Score calculation
+
+| Part | Weight | Rule |
+|---|---|---|
+| Skills | 60% | matched = 1, similar = 0.75, partial = 0.5, missing = 0. Required ×2, preferred ×1. earned ÷ maximum × 100 |
+| Experience | 25% | no requirement 100 · inside range 100 · ≤1 yr short 70 · >1 yr short 30 · >2 yrs over max 85 |
+| Qualification | 15% | meets / not required 100 · related 60 · does not meet 20 |
+
+`Score = round(0.60 × Skills + 0.25 × Experience + 0.15 × Qualification)`, then capped at **65** if 1 required skill is missing, **45** if 2 or more are missing.
+Verdict: **75–100 Strong** (green) · **50–74 Average** (amber) · **0–49 Weak** (red).
+
+## 6. API
+
+All responses are `{ success: true, ...data }` or `{ success: false, message }`.
+
+| Method | Route | Login | Purpose |
+|---|---|---|---|
+| POST | `/api/auth/register` | No | Create account, set cookie |
+| POST | `/api/auth/login` | No | Log in, set cookie |
+| POST | `/api/auth/logout` | Yes | Clear cookie |
+| GET | `/api/auth/me` | Yes | Current user |
+| POST | `/api/comparisons` | Yes | Multipart `jdFile` or `jdText`, plus `resumeFile` |
+| GET | `/api/comparisons` | Yes | `search`, `verdict` (all/strong/average/weak), `minScore`, `maxScore`, `sort` (newest/score_desc/score_asc), `page`, `limit` |
+| GET | `/api/comparisons/stats` | Yes | Totals, average, verdict counts, 5 most recent |
+| GET | `/api/comparisons/:id` | Yes | One comparison (another user's → 404) |
+| DELETE | `/api/comparisons/:id` | Yes | Delete record + Cloudinary files |
+
+Rate limits: 10 comparisons per user per 15 min; 20 auth requests per IP per 15 min.
+
+## 7. Project structure
+
+```
+Backend/
+  server.js, app.js, eslint.config.js, .env.example
+  src/config/        db.js, cloudinary.js
+  src/models/        User.js, Comparison.js
+  src/controllers/   authController.js, comparisonController.js
+  src/routes/        authRoutes.js, comparisonRoutes.js
+  src/middleware/    authMiddleware.js, uploadMiddleware.js, errorMiddleware.js, rateLimiter.js
+  src/services/ai/   matchService.js, matchPrompt.js, responseSchema.js
+  src/utils/         scoreCalculator.js, errorHandler.js, fileText.js, validators.js
+  test/              scoreCalculator.test.js, validation.test.js
+Frontend/
+  index.html, vite.config.js, vercel.json, .env.example
+  src/main.jsx, App.jsx, routes/Routes.jsx
+  src/api/           axios.js, authApi.js, comparisonApi.js
+  src/context/       AuthContext.jsx
+  src/pages/         Login, Register, Dashboard, NewComparison, ComparisonResult, History, NotFound
+  src/components/    Sidebar, Topbar, AppLayout, AuthLayout, FileDropzone, ScoreRing, SkillChip,
+                     VerdictBadge, StatCard, ConfirmDialog, EmptyState, ComparisonList
+  src/hooks/         useDebounce.js, useDocumentTitle.js
+  src/utils/         format.js, pdfReport.js
+  src/styles/        index.css (Tailwind import + theme)
+```
+
+## 8. Manual demo checklist
+
+1. Register a new account → lands on the Dashboard (empty state).
+2. New Comparison → upload a JD (or paste ≥ 200 chars) and a resume → **Compare**.
+3. Result page: score ring, verdict, sub-score bars, skill chips (hover for evidence), cards, summary, suggestions.
+4. View resume / View JD open the Cloudinary file; Download report saves a PDF.
+5. History: search by name or job title, filter by verdict and score range, sort, paginate.
+6. Delete a comparison → confirm → it disappears from History.
+7. Try a non-resume file (e.g. a recipe PDF) → "This doesn't look like a resume".
+8. Run the same JD + resume 3 times → scores should be within ±5 points.
+
+## 9. Deploy (optional)
+
+- **Backend on Render:** Web Service, root `Backend`, build `npm install`, start `npm start`. Set all `.env` variables, with `NODE_ENV=production` and `CLIENT_URL` = your Vercel URL.
+- **Frontend on Vercel:** root `Frontend`, framework Vite, env `VITE_API_URL=https://<your-render-app>.onrender.com/api`. `vercel.json` already rewrites all routes to `index.html`.
+- In production the cookie is `secure` + `sameSite: "none"`, so both sites must use HTTPS.

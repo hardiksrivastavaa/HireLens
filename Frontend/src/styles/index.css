@@ -1,0 +1,60 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* One blue brand colour */
+  --color-brand-50: #eff6ff;
+  --color-brand-100: #dbeafe;
+  --color-brand-200: #bfdbfe;
+  --color-brand-500: #3b82f6;
+  --color-brand-600: #2563eb;
+  --color-brand-700: #1d4ed8;
+}
+
+@layer base {
+  body {
+    @apply bg-gray-50 text-gray-900 antialiased;
+  }
+}
+
+/* Shared building blocks (Tailwind 4 custom utilities) */
+@utility card {
+  @apply rounded-xl border border-gray-200 bg-white shadow-sm;
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:cursor-not-allowed disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply bg-brand-600 text-white hover:bg-brand-700;
+}
+@utility btn-secondary {
+  @apply border border-gray-300 bg-white text-gray-700 hover:bg-gray-50;
+}
+@utility btn-danger {
+  @apply bg-red-600 text-white hover:bg-red-700;
+}
+@utility input {
+  @apply w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm placeholder:text-gray-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none;
+}
+@utility label {
+  @apply mb-1 block text-sm font-medium text-gray-700;
+}
+@utility field-error {
+  @apply mt-1 text-xs text-red-600;
+}
+@utility skeleton {
+  @apply animate-pulse rounded bg-gray-200;
+}
+
+/* nprogress loading bar in the brand colour */
+#nprogress .bar {
+  background: var(--color-brand-600) !important;
+  height: 3px !important;
+}
+#nprogress .peg {
+  box-shadow: 0 0 10px var(--color-brand-600), 0 0 5px var(--color-brand-600) !important;
+}
+#nprogress .spinner {
+  display: none !important;
+}
