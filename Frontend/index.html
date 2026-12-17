@@ -2,12 +2,74 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="HireLens: AI resume screener with an explainable match score." />
-    <title>HireLens</title>
+
+    <!--
+      SEO and social sharing. Link previews (WhatsApp, LinkedIn, X, Slack...) do not run
+      JavaScript, so these tags must live here in plain HTML.
+      If the site moves to another address, replace https://hirelens-cjp.vercel.app below
+      and in public/robots.txt and public/sitemap.xml.
+    -->
+    <title>HireLens · AI Resume Screening with Explainable Match Scores</title>
+    <meta
+      name="description"
+      content="Upload a job description and a resume. HireLens checks every required skill, quotes the evidence from the resume and gives a 0–100 match score you can explain."
+    />
+    <meta name="keywords" content="AI resume screening, resume screener, resume matcher, job description matching, ATS, recruiter tool, candidate scoring" />
+    <meta name="author" content="HireLens" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#2149eb" />
+    <meta name="color-scheme" content="light" />
+
+    <!-- Icons -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- Open Graph (Facebook, LinkedIn, WhatsApp, Slack, Discord) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="HireLens" />
+    <meta property="og:url" content="https://hirelens-cjp.vercel.app/" />
+    <meta property="og:title" content="HireLens · Find the right candidate, with the report" />
+    <meta
+      property="og:description"
+      content="AI resume screening for recruiters: every JD skill checked against the resume, with evidence and an explainable 0–100 match score."
+    />
+    <meta property="og:image" content="https://hirelens-cjp.vercel.app/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="HireLens: a candidate scored 82 out of 100, Strong Match, with matched and missing skills." />
+    <meta property="og:locale" content="en_US" />
+
+    <!-- X / Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="HireLens · Find the right candidate, with the report" />
+    <meta
+      name="twitter:description"
+      content="AI resume screening for recruiters: every JD skill checked against the resume, with evidence and an explainable 0–100 match score."
+    />
+    <meta name="twitter:image" content="https://hirelens-cjp.vercel.app/og-image.png" />
+    <meta name="twitter:image:alt" content="HireLens: a candidate scored 82 out of 100, Strong Match, with matched and missing skills." />
+
+    <!-- Structured data for search engines -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "HireLens",
+        "url": "https://hirelens-cjp.vercel.app/",
+        "image": "https://hirelens-cjp.vercel.app/og-image.png",
+        "description": "AI resume screener that checks every job description skill against the resume, with evidence, and calculates an explainable 0–100 match score.",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Any (web browser)",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      }
+    </script>
   </head>
   <body>
+    <noscript>HireLens needs JavaScript to run. Please enable it in your browser.</noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

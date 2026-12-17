@@ -1,0 +1,10 @@
+# Public pages can be indexed; the signed-in app pages cannot (they need an account anyway).
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /compare
+Disallow: /history
+Disallow: /comparisons/
+Disallow: /how-scores-work
+
+Sitemap: https://hirelens-cjp.vercel.app/sitemap.xml

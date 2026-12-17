@@ -168,7 +168,9 @@ The live demo runs on:
 | Backend | Render (free) | <https://hirelens-api-s6bk.onrender.com> |
 | Auth | Clerk (development instance) | Webhook `user.deleted` → `https://hirelens-api-s6bk.onrender.com/api/webhooks/clerk` |
 
-Every push to `main` redeploys both. To deploy your own copy:
+Every push to `main` redeploys both.
+
+**SEO and link previews:** `Frontend/index.html` holds the meta, Open Graph and Twitter tags (link previews do not run JavaScript, so they must be in plain HTML). The share image is `Frontend/public/og-image.png` (1200×630); `robots.txt`, `sitemap.xml` and `site.webmanifest` are in `Frontend/public`. They use the live address `https://hirelens-cjp.vercel.app`; change it there if you deploy elsewhere. To deploy your own copy:
 
 - **MongoDB Atlas:** Network Access → allow `0.0.0.0/0` (Render's free plan has no fixed IP).
 - **Backend on Render:** Web Service, root `Backend`, build `npm install`, start `npm start`. Set all `.env` variables, with `NODE_ENV=production` and `CLIENT_URL` = your Vercel URL (Clerk only accepts tokens issued for that origin).
