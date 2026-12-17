@@ -45,15 +45,16 @@ export default function ComparisonList({ items, loading, skeletonRows = 5, compa
     <>
       {/* Desktop / tablet */}
       <div className="hidden overflow-x-auto md:block">
-        <table className="w-full text-left text-sm">
+        {/* Compact: fixed column widths so long names shorten with "…" instead of scrolling sideways */}
+        <table className={`w-full text-left text-sm ${compact ? 'table-fixed' : ''}`}>
           <thead>
             <tr className="border-b border-slate-100 bg-slate-50/60 text-xs font-medium text-slate-500">
               <th className="px-5 py-3 font-medium">Candidate</th>
               {!compact && <th className="px-5 py-3 font-medium">Role</th>}
               {!compact && <th className="px-5 py-3 font-medium">Company</th>}
-              <th className="px-5 py-3 font-medium">Score</th>
-              <th className="px-5 py-3 font-medium">Verdict</th>
-              <th className="px-5 py-3 font-medium">Date</th>
+              <th className={`px-5 py-3 font-medium ${compact ? 'w-28' : ''}`}>Score</th>
+              <th className={`px-5 py-3 font-medium ${compact ? 'w-40' : ''}`}>Verdict</th>
+              <th className={`px-5 py-3 font-medium ${compact ? 'w-36' : ''}`}>Date</th>
               <th className="w-10" />
             </tr>
           </thead>
@@ -70,12 +71,12 @@ export default function ComparisonList({ items, loading, skeletonRows = 5, compa
                   className="group cursor-pointer transition-colors hover:bg-slate-50/80 focus:bg-brand-50/50 focus:outline-none"
                 >
                   <td className="px-5 py-3.5">
-                    <div className="flex items-center gap-3">
+                    <div className="flex min-w-0 items-center gap-3">
                       <Avatar name={item.candidate?.name} />
                       <div className="min-w-0">
-                        <p className="font-medium whitespace-nowrap text-slate-900">{orDash(item.candidate?.name)}</p>
+                        <p className={`font-medium text-slate-900 ${compact ? 'truncate' : 'whitespace-nowrap'}`}>{orDash(item.candidate?.name)}</p>
                         {/* The compact table shows the role under the name instead of in its own column */}
-                        {compact && <p className="max-w-52 truncate text-xs text-slate-500">{orDash(item.jd?.title)}</p>}
+                        {compact && <p className="truncate text-xs text-slate-500" title={item.jd?.title}>{orDash(item.jd?.title)}</p>}
                       </div>
                     </div>
                   </td>
