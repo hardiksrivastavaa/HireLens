@@ -58,6 +58,7 @@ Fill in `Backend/.env`:
 | `MONGO_URI` | your Atlas connection string |
 | `CLERK_PUBLISHABLE_KEY` | from Clerk (`pk_test_...`) |
 | `CLERK_SECRET_KEY` | from Clerk (`sk_test_...`), backend only |
+| `CLERK_WEBHOOK_SIGNING_SECRET` | from the Clerk webhook (`whsec_...`), optional locally; see "Account deletion" below |
 | `CLIENT_URL` | `http://localhost:5173` |
 | `GEMINI_API_KEY` | from Google AI Studio |
 | `GEMINI_MODEL` | `gemini-3.5-flash` (optional; the PRD's `gemini-2.5-flash` is closed to new API keys) |
@@ -100,6 +101,7 @@ Sign-up, sign-in and sign-out happen in Clerk on the frontend. Every API call se
 | Method | Route | Login | Purpose |
 |---|---|---|---|
 | GET | `/api/auth/me` | Yes | Current user (creates the user record on first call) |
+| POST | `/api/webhooks/clerk` | Clerk signature | Clerk webhooks (`user.deleted`) |
 | POST | `/api/comparisons` | Yes | Multipart `jdFile` or `jdText`, plus `resumeFile` |
 | GET | `/api/comparisons` | Yes | `search`, `verdict` (all/strong/average/weak), `minScore`, `maxScore`, `sort` (newest/score_desc/score_asc), `page`, `limit` |
 | GET | `/api/comparisons/stats` | Yes | Totals, average, verdict counts, 5 most recent |
@@ -144,6 +146,13 @@ Frontend/
 6. Delete a comparison → confirm → it disappears from History.
 7. Try a non-resume file (e.g. a recipe PDF) → "This doesn't look like a resume".
 8. Run the same JD + resume 3 times → scores should be within ±5 points.
+
+### Account deletion
+
+Deleting an account in Clerk (profile menu → **Manage account → Security → Delete account**) also deletes the HireLens user, all their comparisons and the uploaded files in Cloudinary:
+
+- **Deployed:** in the Clerk Dashboard → **Webhooks → Add endpoint**, use `https://<your-backend>/api/webhooks/clerk`, subscribe to `user.deleted`, and copy the **Signing secret** into `CLERK_WEBHOOK_SIGNING_SECRET`. Requests without a valid Clerk signature are rejected.
+- **Locally:** Clerk cannot reach `localhost`, so as a fallback the backend finishes the deletion the next time someone signs up with that email.
 
 ## 9. Deploy (optional)
 

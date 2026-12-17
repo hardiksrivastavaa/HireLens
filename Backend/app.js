@@ -5,6 +5,7 @@ import { clerkMiddleware } from '@clerk/express';
 
 import authRoutes from './src/routes/authRoutes.js';
 import comparisonRoutes from './src/routes/comparisonRoutes.js';
+import { clerkWebhook } from './src/controllers/webhookController.js';
 import { notFound, errorHandler } from './src/middleware/errorMiddleware.js';
 
 const app = express();
@@ -22,6 +23,11 @@ app.use(
   }),
 );
 app.use(morgan(isProduction ? 'combined' : 'dev'));
+
+// Clerk webhooks need the raw body to check the signature, so this route comes
+// before express.json().
+app.post('/api/webhooks/clerk', express.raw({ type: 'application/json', limit: '1mb' }), clerkWebhook);
+
 app.use(express.json({ limit: '100kb' }));
 // Reads the Clerk session token on every request; protect() then requires it.
 // authorizedParties makes sure the token was issued for our own frontend.

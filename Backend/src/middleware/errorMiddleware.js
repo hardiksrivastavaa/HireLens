@@ -25,7 +25,7 @@ function normalizeError(err) {
   }
 
   if (err.code === 11000) {
-    return { statusCode: 409, message: 'An account with this email already exists' };
+    return { statusCode: 409, message: 'This record already exists' };
   }
 
   if (err.name === 'JsonWebTokenError' || err.name === 'TokenExpiredError') {
