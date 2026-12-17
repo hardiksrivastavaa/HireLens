@@ -8,8 +8,8 @@
  */
 export const clerkEmbeddedElements = {
   rootBox: { width: '100%' },
-  cardBox: { width: '100%', boxShadow: 'none', border: 'none', borderRadius: 0 },
-  card: { width: '100%', boxShadow: 'none', border: 'none', background: 'transparent', padding: 0 },
+  cardBox: { width: '100%', boxShadow: 'none', border: 'none', borderRadius: 0, overflow: 'visible' },
+  card: { width: '100%', boxShadow: 'none', border: 'none', background: 'transparent', padding: 2, gap: '1.5rem' },
   header: { display: 'none' },
   footer: { background: 'transparent' },
   footerAction: { display: 'none' },

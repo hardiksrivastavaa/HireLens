@@ -1,12 +1,6 @@
-import { Check, FileSearch, Gauge, ShieldCheck } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Logo from './Logo.jsx';
-
-const FEATURES = [
-  { icon: Gauge, title: 'Score in under 30 seconds', text: 'One JD, one resume, one clear 0–100 match score.' },
-  { icon: FileSearch, title: 'Evidence for every skill', text: 'See the exact resume line behind each match.' },
-  { icon: ShieldCheck, title: 'Consistent and explainable', text: 'Fixed weights, so the same resume always scores the same.' },
-];
 
 const SAMPLE_SKILLS = [
   ['React', 'matched'],
@@ -60,19 +54,19 @@ function SamplePreview() {
 
 export default function AuthLayout({ title, subtitle, children, footer }) {
   return (
-    <div className="flex min-h-screen bg-white">
+    <div className="flex min-h-dvh bg-white lg:h-dvh lg:overflow-hidden">
       {/* Form side */}
-      <div className="flex w-full flex-col px-6 py-8 sm:px-10 lg:w-[46%] xl:px-16">
+      <div className="flex w-full flex-col px-6 py-6 sm:px-10 lg:w-[46%] lg:overflow-y-auto xl:px-16">
         <Link to="/" aria-label="HireLens home" className="self-start">
           <Logo />
         </Link>
-        <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-10">
+        <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-2">
           <h1 className="text-[28px] font-semibold text-slate-900">{title}</h1>
           <p className="mt-2 text-sm text-slate-500">{subtitle}</p>
-          <div className="mt-8">{children}</div>
-          <p className="mt-8 text-center text-sm text-slate-600">{footer}</p>
+          <div className="mt-5">{children}</div>
+          <p className="mt-5 text-center text-sm text-slate-600">{footer}</p>
         </div>
-        <p className="text-xs text-slate-400">© {new Date().getFullYear()} HireLens · AI resume screening</p>
+        <p className="text-xs text-slate-400 [@media(max-height:700px)]:hidden">© {new Date().getFullYear()} HireLens · AI resume screening</p>
       </div>
 
       {/* Brand side */}
@@ -81,7 +75,7 @@ export default function AuthLayout({ title, subtitle, children, footer }) {
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgb(26_56_208/0.45),transparent_55%)]" />
         <div className="absolute inset-0 opacity-[0.15] [background-image:radial-gradient(rgb(255_255_255/0.6)_1px,transparent_1px)] [background-size:22px_22px]" />
 
-        <div className="relative z-10 m-auto w-full max-w-lg px-12 py-16">
+        <div className="relative z-10 m-auto w-full max-w-lg px-12 py-10">
           <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-brand-100 ring-1 ring-inset ring-white/15">
             <span className="size-1.5 rounded-full bg-emerald-400" /> AI resume screening for recruiters
           </p>
@@ -95,20 +89,6 @@ export default function AuthLayout({ title, subtitle, children, footer }) {
           <div className="mt-8">
             <SamplePreview />
           </div>
-
-          <ul className="mt-8 space-y-4">
-            {FEATURES.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="flex gap-3">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white/10 text-brand-200 ring-1 ring-inset ring-white/10">
-                  <Icon className="size-[18px]" />
-                </span>
-                <div>
-                  <p className="text-sm font-semibold text-white">{title}</p>
-                  <p className="text-sm text-brand-100/70">{text}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
         </div>
       </div>
     </div>
