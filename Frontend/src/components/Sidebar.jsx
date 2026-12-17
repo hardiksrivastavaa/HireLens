@@ -10,6 +10,8 @@ const LINKS = [
   { to: '/history', label: 'History', icon: History },
 ];
 
+const HELP_LINKS = [{ to: '/how-scores-work', label: 'How scores work', icon: Scale }];
+
 function NavItem({ to, label, icon: Icon, onClick }) {
   return (
     <NavLink
@@ -66,18 +68,16 @@ export default function Sidebar({ open, onClose }) {
               <NavItem key={link.to} {...link} onClick={onClose} />
             ))}
           </div>
+
+          <p className="eyebrow mt-6 mb-2 px-3 text-[11px] text-slate-400">Help</p>
+          <div className="flex flex-col gap-0.5">
+            {HELP_LINKS.map((link) => (
+              <NavItem key={link.to} {...link} onClick={onClose} />
+            ))}
+          </div>
         </nav>
 
-        <div className="space-y-3 p-3">
-          <div className="rounded-xl border border-brand-100 bg-gradient-to-br from-brand-50 to-white p-4">
-            <div className="flex items-center gap-2 text-sm font-semibold text-brand-900">
-              <Scale className="size-4 text-brand-600" /> How scores work
-            </div>
-            <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-              Skills 60% · Experience 25% · Qualification 15%. The AI judges each skill; the score is calculated, never guessed.
-            </p>
-          </div>
-
+        <div className="border-t border-slate-100 p-3">
           <div className="flex items-center gap-3 rounded-xl px-2 py-2">
             <Avatar name={user?.name} />
             <div className="min-w-0">

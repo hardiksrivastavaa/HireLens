@@ -9,6 +9,7 @@ function pageName(pathname) {
   if (pathname.startsWith('/dashboard')) return 'Dashboard';
   if (pathname.startsWith('/compare')) return 'New Comparison';
   if (pathname.startsWith('/history')) return 'History';
+  if (pathname.startsWith('/how-scores-work')) return 'How scores work';
   if (pathname.startsWith('/comparisons/')) return 'Result';
   return '';
 }

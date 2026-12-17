@@ -12,6 +12,7 @@ const Dashboard = lazy(() => import('../pages/Dashboard.jsx'));
 const NewComparison = lazy(() => import('../pages/NewComparison.jsx'));
 const ComparisonResult = lazy(() => import('../pages/ComparisonResult.jsx'));
 const History = lazy(() => import('../pages/History.jsx'));
+const HowScoresWork = lazy(() => import('../pages/HowScoresWork.jsx'));
 const NotFound = lazy(() => import('../pages/NotFound.jsx'));
 
 function FullPageLoader() {
@@ -53,6 +54,7 @@ export default function AppRoutes() {
             <Route path="/compare" element={<NewComparison />} />
             <Route path="/comparisons/:id" element={<ComparisonResult />} />
             <Route path="/history" element={<History />} />
+            <Route path="/how-scores-work" element={<HowScoresWork />} />
           </Route>
         </Route>
 
