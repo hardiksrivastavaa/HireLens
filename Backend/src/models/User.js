@@ -1,28 +1,21 @@
 import mongoose from 'mongoose';
-import bcrypt from 'bcryptjs';
 
+/**
+ * A HireLens user. Sign-in itself is handled by Clerk; this record links the
+ * Clerk user (clerkId) to their comparisons. No passwords are stored here.
+ */
 const userSchema = new mongoose.Schema(
   {
+    clerkId: { type: String, unique: true, sparse: true, index: true },
     name: { type: String, required: true, trim: true },
-    email: { type: String, required: true, unique: true, lowercase: true, trim: true },
-    password: { type: String, required: true, select: false },
+    email: { type: String, unique: true, sparse: true, lowercase: true, trim: true },
   },
   { timestamps: true },
 );
 
-userSchema.pre('save', async function hashPassword() {
-  if (!this.isModified('password')) return;
-  this.password = await bcrypt.hash(this.password, 10);
-});
-
-userSchema.methods.comparePassword = function comparePassword(plain) {
-  return bcrypt.compare(plain, this.password);
-};
-
-// Never send the password hash to the client, even if it was selected.
 userSchema.set('toJSON', {
   transform: (doc, ret) => {
-    delete ret.password;
+    delete ret.password; // accounts from before Clerk may still have an old hash
     delete ret.__v;
     return ret;
   },

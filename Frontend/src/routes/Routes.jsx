@@ -27,16 +27,16 @@ function FullPageLoader() {
 
 /** Only for logged-in users; others go to /login. */
 function ProtectedRoute() {
-  const { user, checking } = useAuth();
+  const { isSignedIn, checking } = useAuth();
   if (checking) return <FullPageLoader />;
-  return user ? <Outlet /> : <Navigate to="/login" replace />;
+  return isSignedIn ? <Outlet /> : <Navigate to="/login" replace />;
 }
 
 /** Only for logged-out users; others go to the dashboard. */
 function GuestRoute() {
-  const { user, checking } = useAuth();
+  const { isSignedIn, checking } = useAuth();
   if (checking) return <FullPageLoader />;
-  return user ? <Navigate to="/dashboard" replace /> : <Outlet />;
+  return isSignedIn ? <Navigate to="/dashboard" replace /> : <Outlet />;
 }
 
 export default function AppRoutes() {
@@ -47,8 +47,8 @@ export default function AppRoutes() {
         <Route path="/" element={<Home />} />
 
         <Route element={<GuestRoute />}>
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
+          <Route path="/login/*" element={<Login />} />
+          <Route path="/register/*" element={<Register />} />
         </Route>
 
         <Route element={<ProtectedRoute />}>

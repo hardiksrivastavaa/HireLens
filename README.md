@@ -2,7 +2,7 @@
 
 Upload a Job Description and a Resume; AI checks every JD skill against the resume (with evidence) and the backend computes an explainable **Match Score (0–100)** and **Verdict**. Every comparison is saved to your account.
 
-- **Backend:** Node.js 20+, Express 4, MongoDB (Mongoose), Gemini (`gemini-3.5-flash`), Cloudinary, JWT in an httpOnly cookie
+- **Backend:** Node.js 20+, Express 4, MongoDB (Mongoose), Gemini (`gemini-3.5-flash`), Cloudinary, [Clerk](https://clerk.com) for sign-up and sign-in
 - **Frontend:** React 19, Vite 7, Tailwind CSS 4, React Router 7
 
 > The AI never sets the score. Gemini returns a status per skill (matched / similar / partial / missing) plus experience and qualification facts; `Backend/src/utils/scoreCalculator.js` turns those into the score with fixed weights.
@@ -15,6 +15,7 @@ Upload a Job Description and a Resume; AI checks every JD skill against the resu
 - A free **MongoDB Atlas** cluster
 - A **Gemini API key** (Google AI Studio)
 - A free **Cloudinary** account
+- A free **Clerk** account (handles sign-up, sign-in and sessions)
 
 ## 2. Get the keys
 
@@ -34,6 +35,12 @@ Upload a Job Description and a Resume; AI checks every JD skill against the resu
 2. Copy **Cloud name**, **API Key** and **API Secret**.
 3. Raw (PDF/DOCX) delivery must be allowed for the **View resume / View JD** links: in **Settings → Security**, make sure *"Allow delivery of PDF and ZIP files"* is enabled.
 
+### Clerk
+1. Sign in at <https://dashboard.clerk.com> and open (or create) your application.
+2. **Configure → API keys** → copy the **Publishable key** and the **Secret key**.
+   Or, from each of `Backend` and `Frontend`: `npx -y clerk@latest auth login`, `npx -y clerk@latest link`, then `npx -y clerk@latest env pull`.
+3. The Secret key goes only in `Backend/.env`. Never put it in the frontend.
+
 ## 3. Run the backend
 
 ```bash
@@ -49,7 +56,8 @@ Fill in `Backend/.env`:
 | `PORT` | `5000` |
 | `NODE_ENV` | `development` |
 | `MONGO_URI` | your Atlas connection string |
-| `JWT_SECRET` | a long random string, e.g. output of `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` |
+| `CLERK_PUBLISHABLE_KEY` | from Clerk (`pk_test_...`) |
+| `CLERK_SECRET_KEY` | from Clerk (`sk_test_...`), backend only |
 | `CLIENT_URL` | `http://localhost:5173` |
 | `GEMINI_API_KEY` | from Google AI Studio |
 | `GEMINI_MODEL` | `gemini-3.5-flash` (optional; the PRD's `gemini-2.5-flash` is closed to new API keys) |
@@ -67,7 +75,7 @@ npm run lint     # ESLint 9
 ```bash
 cd Frontend
 npm install
-cp .env.example .env      # VITE_API_URL=http://localhost:5000/api
+cp .env.example .env      # VITE_API_URL=http://localhost:5000/api, VITE_CLERK_PUBLISHABLE_KEY=pk_test_...
 npm run dev               # http://localhost:5173
 npm run build             # production build in dist/
 ```
@@ -87,19 +95,18 @@ Verdict: **75–100 Strong** (green) · **50–74 Average** (amber) · **0–49 
 
 All responses are `{ success: true, ...data }` or `{ success: false, message }`.
 
+Sign-up, sign-in and sign-out happen in Clerk on the frontend. Every API call sends the Clerk session token as `Authorization: Bearer <token>`; `clerkMiddleware()` verifies it and `protect` loads the matching HireLens user (created on first sign-in, or linked by verified email to an account from before Clerk).
+
 | Method | Route | Login | Purpose |
 |---|---|---|---|
-| POST | `/api/auth/register` | No | Create account, set cookie |
-| POST | `/api/auth/login` | No | Log in, set cookie |
-| POST | `/api/auth/logout` | Yes | Clear cookie |
-| GET | `/api/auth/me` | Yes | Current user |
+| GET | `/api/auth/me` | Yes | Current user (creates the user record on first call) |
 | POST | `/api/comparisons` | Yes | Multipart `jdFile` or `jdText`, plus `resumeFile` |
 | GET | `/api/comparisons` | Yes | `search`, `verdict` (all/strong/average/weak), `minScore`, `maxScore`, `sort` (newest/score_desc/score_asc), `page`, `limit` |
 | GET | `/api/comparisons/stats` | Yes | Totals, average, verdict counts, 5 most recent |
 | GET | `/api/comparisons/:id` | Yes | One comparison (another user's → 404) |
 | DELETE | `/api/comparisons/:id` | Yes | Delete record + Cloudinary files |
 
-Rate limits: 10 comparisons per user per 15 min; 20 auth requests per IP per 15 min.
+Rate limit: 10 comparisons per user per 15 min. Clerk protects sign-in and sign-up itself.
 
 ## 7. Project structure
 
@@ -118,8 +125,8 @@ Frontend/
   index.html, vite.config.js, vercel.json, .env.example
   src/main.jsx, App.jsx, routes/Routes.jsx
   src/api/           axios.js, authApi.js, comparisonApi.js
-  src/context/       AuthContext.jsx
-  src/pages/         Login, Register, Dashboard, NewComparison, ComparisonResult, History, NotFound
+  src/context/       AuthContext.jsx (wraps Clerk), ClerkWithRouter.jsx
+  src/pages/         Home, Login, Register (Clerk forms), Dashboard, NewComparison, ComparisonResult, History, HowScoresWork, NotFound
   src/components/    Sidebar, Topbar, AppLayout, AuthLayout, FileDropzone, ScoreRing, SkillChip,
                      VerdictBadge, StatCard, ConfirmDialog, EmptyState, ComparisonList
   src/hooks/         useDebounce.js, useDocumentTitle.js
@@ -129,7 +136,7 @@ Frontend/
 
 ## 8. Manual demo checklist
 
-1. Register a new account → lands on the Dashboard (empty state).
+1. Sign up (Clerk sends an email code) → lands on the Dashboard (empty state).
 2. New Comparison → upload a JD (or paste ≥ 200 chars) and a resume → **Compare**.
 3. Result page: score ring, verdict, sub-score bars, skill chips (hover for evidence), cards, summary, suggestions.
 4. View resume / View JD open the Cloudinary file; Download report saves a PDF.
@@ -140,6 +147,6 @@ Frontend/
 
 ## 9. Deploy (optional)
 
-- **Backend on Render:** Web Service, root `Backend`, build `npm install`, start `npm start`. Set all `.env` variables, with `NODE_ENV=production` and `CLIENT_URL` = your Vercel URL.
-- **Frontend on Vercel:** root `Frontend`, framework Vite, env `VITE_API_URL=https://<your-render-app>.onrender.com/api`. `vercel.json` already rewrites all routes to `index.html`.
-- In production the cookie is `secure` + `sameSite: "none"`, so both sites must use HTTPS.
+- **Backend on Render:** Web Service, root `Backend`, build `npm install`, start `npm start`. Set all `.env` variables, with `NODE_ENV=production` and `CLIENT_URL` = your Vercel URL (Clerk only accepts tokens issued for that origin).
+- **Frontend on Vercel:** root `Frontend`, framework Vite, env `VITE_API_URL=https://<your-render-app>.onrender.com/api` and `VITE_CLERK_PUBLISHABLE_KEY`. `vercel.json` already rewrites all routes to `index.html`.
+- For production, create Clerk production keys (`npx -y clerk@latest deploy`) for a domain you own and use those instead of the `_test_` keys.

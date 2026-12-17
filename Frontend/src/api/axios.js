@@ -2,7 +2,19 @@ import axios from 'axios';
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
-  withCredentials: true,
+});
+
+// Returns the current Clerk session token; AuthContext sets it.
+let getSessionToken = async () => null;
+export const setTokenGetter = (getter) => {
+  getSessionToken = getter;
+};
+
+// Send the Clerk session token with every request, so the API knows who is signed in.
+api.interceptors.request.use(async (config) => {
+  const token = await getSessionToken();
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
 });
 
 // Called when the session has expired; AuthContext sets it.
@@ -14,8 +26,7 @@ export const setUnauthorizedHandler = (handler) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    const isAuthCall = error.config?.url?.startsWith('/auth/');
-    if (error.response?.status === 401 && !isAuthCall) onUnauthorized();
+    if (error.response?.status === 401) onUnauthorized();
     return Promise.reject(error);
   },
 );

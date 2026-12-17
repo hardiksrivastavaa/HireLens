@@ -1,6 +1,5 @@
 import api from './axios.js';
 
-export const registerUser = (data) => api.post('/auth/register', data).then((res) => res.data.user);
-export const loginUser = (data) => api.post('/auth/login', data).then((res) => res.data.user);
-export const logoutUser = () => api.post('/auth/logout');
+// Sign-up, sign-in and sign-out are handled by Clerk. This returns the HireLens
+// user record (and creates it on the first call after signing up).
 export const fetchMe = () => api.get('/auth/me').then((res) => res.data.user);

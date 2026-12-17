@@ -1,6 +1,6 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { validateComparisonInput, registerSchema } from '../src/utils/validators.js';
+import { validateComparisonInput } from '../src/utils/validators.js';
 
 const PDF = 'application/pdf';
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
@@ -75,17 +75,5 @@ describe('validateComparisonInput', () => {
     const big = fakeFile('resume.pdf', PDF, 6 * 1024 * 1024);
     const result = validateComparisonInput({ resumeFile: [big] }, { jdText: longJdText });
     assert.match(result.error, /5 MB/);
-  });
-});
-
-describe('registerSchema', () => {
-  test('requires a password of at least 8 characters', () => {
-    const result = registerSchema.safeParse({ name: 'Asha', email: 'asha@example.com', password: 'short' });
-    assert.equal(result.success, false);
-  });
-
-  test('lowercases the email', () => {
-    const result = registerSchema.safeParse({ name: 'Asha', email: 'Asha@Example.com', password: 'longenough' });
-    assert.equal(result.data.email, 'asha@example.com');
   });
 });
