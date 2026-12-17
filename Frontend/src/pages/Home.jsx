@@ -278,7 +278,7 @@ export default function Home() {
                 <span className="size-1.5 rounded-full bg-emerald-500" /> AI resume screening for recruiters
               </p>
               <h1 className="mt-6 text-4xl leading-[1.1] font-semibold tracking-tight text-slate-900 sm:text-5xl lg:text-[56px]">
-                Find the right candidate, <span className="bg-gradient-to-r from-brand-600 to-violet-600 bg-clip-text text-transparent">with the receipts.</span>
+                Find the right candidate, <span className="bg-gradient-to-r from-brand-600 to-violet-600 bg-clip-text text-transparent">with the report.</span>
               </h1>
               <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-slate-500 lg:mx-0">
                 Upload a job description and a resume. HireLens checks every required skill, shows the evidence from the resume and gives a score you can explain.

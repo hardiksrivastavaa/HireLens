@@ -85,7 +85,7 @@ export default function AuthLayout({ title, subtitle, children, footer }) {
             <span className="size-1.5 rounded-full bg-emerald-400" /> AI resume screening for recruiters
           </p>
           <h2 className="mt-5 text-4xl leading-tight font-semibold text-white">
-            Find the right candidate, <span className="text-brand-300">with the receipts.</span>
+            Find the right candidate, <span className="text-brand-300">with the report.</span>
           </h2>
           <p className="mt-4 text-base leading-relaxed text-brand-100/80">
             HireLens reads the job description and the resume, checks every required skill and explains the score.
