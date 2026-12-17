@@ -3,6 +3,7 @@ import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import AppLayout from '../components/AppLayout.jsx';
+import { LogoMark } from '../components/Logo.jsx';
 
 // Each page loads on demand, so charts and PDF code are only downloaded when needed.
 const Login = lazy(() => import('../pages/Login.jsx'));
@@ -15,8 +16,9 @@ const NotFound = lazy(() => import('../pages/NotFound.jsx'));
 
 function FullPageLoader() {
   return (
-    <div className="flex min-h-screen items-center justify-center">
-      <Loader2 className="size-8 animate-spin text-brand-600" aria-label="Loading" />
+    <div className="flex min-h-screen flex-col items-center justify-center gap-4">
+      <LogoMark className="size-10 animate-pulse" />
+      <Loader2 className="size-5 animate-spin text-slate-400" aria-label="Loading" />
     </div>
   );
 }

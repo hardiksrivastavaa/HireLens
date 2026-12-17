@@ -1,11 +1,12 @@
 import { VERDICT_STYLES } from '../utils/format.js';
 
 export default function VerdictBadge({ verdict, large = false }) {
-  const style = VERDICT_STYLES[verdict]?.badge ?? 'bg-gray-100 text-gray-700 ring-gray-500/20';
-  const size = large ? 'px-3 py-1 text-sm' : 'px-2 py-0.5 text-xs';
+  const style = VERDICT_STYLES[verdict] ?? { badge: 'bg-slate-100 text-slate-700 ring-slate-500/20', dot: 'bg-slate-400' };
+  const size = large ? 'px-3 py-1 text-sm' : '';
 
   return (
-    <span className={`inline-flex items-center whitespace-nowrap rounded-full font-medium ring-1 ring-inset ${style} ${size}`}>
+    <span className={`badge ${style.badge} ${size}`}>
+      <span className={`size-1.5 rounded-full ${style.dot}`} />
       {verdict}
     </span>
   );

@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
-import { AlertTriangle, Loader2 } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { Loader2, Trash2 } from 'lucide-react';
 
 export default function ConfirmDialog({ open, title, message, confirmLabel = 'Delete', onConfirm, onCancel, loading }) {
   useEffect(() => {
@@ -11,20 +12,23 @@ export default function ConfirmDialog({ open, title, message, confirmLabel = 'De
 
   if (!open) return null;
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-gray-900/50" onClick={() => !loading && onCancel()} aria-hidden="true" />
-      <div role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" className="card relative w-full max-w-md p-6">
-        <div className="flex gap-4">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-600">
-            <AlertTriangle className="size-5" />
-          </span>
-          <div>
-            <h2 id="confirm-title" className="text-base font-semibold">{title}</h2>
-            <p className="mt-1 text-sm text-gray-600">{message}</p>
-          </div>
-        </div>
-        <div className="mt-6 flex justify-end gap-3">
+  // Portal to <body> so the dialog also covers the sidebar.
+  return createPortal(
+    <div className="fixed inset-0 z-50 flex items-end justify-center p-4 sm:items-center">
+      <div className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" onClick={() => !loading && onCancel()} aria-hidden="true" />
+      <div
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="confirm-title"
+        aria-describedby="confirm-message"
+        className="relative w-full max-w-md animate-pop-in rounded-2xl bg-white p-6 shadow-[var(--shadow-raised)]"
+      >
+        <span className="flex size-12 items-center justify-center rounded-full bg-red-50 text-red-600 ring-8 ring-red-50/50">
+          <Trash2 className="size-5" />
+        </span>
+        <h2 id="confirm-title" className="mt-4 text-lg font-semibold text-slate-900">{title}</h2>
+        <p id="confirm-message" className="mt-1.5 text-sm leading-relaxed text-slate-600">{message}</p>
+        <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end sm:gap-3">
           <button className="btn btn-secondary" onClick={onCancel} disabled={loading} autoFocus>
             Cancel
           </button>
@@ -34,6 +38,7 @@ export default function ConfirmDialog({ open, title, message, confirmLabel = 'De
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

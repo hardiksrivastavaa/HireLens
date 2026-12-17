@@ -15,16 +15,33 @@ export function formatFileSize(bytes) {
 
 /** Colours per verdict: Strong = green, Average = amber, Weak = red. */
 export const VERDICT_STYLES = {
-  'Strong Match': { badge: 'bg-green-100 text-green-800 ring-green-600/20', hex: '#16a34a' },
-  'Average Match': { badge: 'bg-amber-100 text-amber-800 ring-amber-600/20', hex: '#d97706' },
-  'Weak Match': { badge: 'bg-red-100 text-red-800 ring-red-600/20', hex: '#dc2626' },
+  'Strong Match': {
+    badge: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
+    dot: 'bg-emerald-500',
+    soft: 'bg-emerald-50 text-emerald-600',
+    hex: '#10b981',
+  },
+  'Average Match': {
+    badge: 'bg-amber-50 text-amber-700 ring-amber-600/20',
+    dot: 'bg-amber-500',
+    soft: 'bg-amber-50 text-amber-600',
+    hex: '#f59e0b',
+  },
+  'Weak Match': {
+    badge: 'bg-rose-50 text-rose-700 ring-rose-600/20',
+    dot: 'bg-rose-500',
+    soft: 'bg-rose-50 text-rose-600',
+    hex: '#f43f5e',
+  },
 };
 
-export const scoreColor = (score) => {
-  if (score >= 75) return VERDICT_STYLES['Strong Match'].hex;
-  if (score >= 50) return VERDICT_STYLES['Average Match'].hex;
-  return VERDICT_STYLES['Weak Match'].hex;
+export const verdictForScore = (score) => {
+  if (score >= 75) return 'Strong Match';
+  if (score >= 50) return 'Average Match';
+  return 'Weak Match';
 };
+
+export const scoreColor = (score) => VERDICT_STYLES[verdictForScore(score)].hex;
 
 /** "2 to 4 yrs", "3+ yrs", "Up to 5 yrs" or "Not specified". */
 export function formatExperienceRange(min, max) {

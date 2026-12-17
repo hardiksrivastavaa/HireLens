@@ -1,12 +1,28 @@
 import { useRef, useState } from 'react';
-import { FileText, UploadCloud, X } from 'lucide-react';
+import { CheckCircle2, RefreshCw, Trash2, UploadCloud } from 'lucide-react';
 import { formatFileSize } from '../utils/format.js';
+
+const TYPE_STYLES = {
+  pdf: 'bg-rose-50 text-rose-600 ring-rose-200',
+  docx: 'bg-brand-50 text-brand-600 ring-brand-200',
+  txt: 'bg-slate-100 text-slate-600 ring-slate-200',
+};
+
+/** A file icon with its extension, coloured by type. */
+function FileTypeIcon({ name }) {
+  const ext = name.split('.').pop()?.toLowerCase() ?? '';
+  return (
+    <span className={`flex size-11 shrink-0 flex-col items-center justify-center rounded-lg ring-1 ring-inset ${TYPE_STYLES[ext] ?? TYPE_STYLES.txt}`}>
+      <span className="font-display text-[10px] font-bold uppercase">{ext.slice(0, 4)}</span>
+    </span>
+  );
+}
 
 /**
  * Drag-and-drop or click-to-choose file input.
  * `accept` is a comma list of extensions, e.g. ".pdf,.docx".
  */
-export default function FileDropzone({ file, onChange, accept, hint, error, disabled }) {
+export default function FileDropzone({ file, onChange, accept, hint, error, disabled, label = 'file' }) {
   const inputRef = useRef(null);
   const [dragging, setDragging] = useState(false);
 
@@ -26,28 +42,42 @@ export default function FileDropzone({ file, onChange, accept, hint, error, disa
     if (inputRef.current) inputRef.current.value = '';
   }
 
+  const input = (
+    <input
+      ref={inputRef}
+      type="file"
+      accept={accept}
+      className="hidden"
+      onChange={(event) => pickFile(event.target.files)}
+    />
+  );
+
   if (file) {
     return (
-      <div>
-        <div className={`flex items-center gap-3 rounded-lg border bg-gray-50 p-3 ${error ? 'border-red-300' : 'border-gray-200'}`}>
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
-            <FileText className="size-5" />
-          </span>
+      <div className="animate-pop-in">
+        <div className={`flex items-center gap-3 rounded-xl border bg-white p-3 pr-2 shadow-[var(--shadow-card)] ${error ? 'border-red-300' : 'border-slate-200'}`}>
+          <FileTypeIcon name={file.name} />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium text-gray-900" title={file.name}>{file.name}</p>
-            <p className="text-xs text-gray-500">{formatFileSize(file.size)}</p>
+            <p className="truncate text-sm font-medium text-slate-900" title={file.name}>{file.name}</p>
+            <p className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-500">
+              {formatFileSize(file.size)}
+              {!error && (
+                <>
+                  <span className="text-slate-300">·</span>
+                  <CheckCircle2 className="size-3.5 text-emerald-500" /> Ready
+                </>
+              )}
+            </p>
           </div>
-          <button
-            type="button"
-            onClick={handleRemove}
-            disabled={disabled}
-            className="rounded-md p-1.5 text-gray-500 hover:bg-gray-200 hover:text-gray-700 disabled:opacity-50"
-            aria-label={`Remove ${file.name}`}
-          >
-            <X className="size-4" />
+          <button type="button" onClick={() => inputRef.current?.click()} disabled={disabled} className="btn-icon" aria-label={`Replace ${file.name}`} title="Replace">
+            <RefreshCw className="size-4" />
+          </button>
+          <button type="button" onClick={handleRemove} disabled={disabled} className="btn-icon hover:bg-red-50 hover:text-red-600" aria-label={`Remove ${file.name}`} title="Remove">
+            <Trash2 className="size-4" />
           </button>
         </div>
         {error && <p className="field-error">{error}</p>}
+        {input}
       </div>
     );
   }
@@ -64,23 +94,21 @@ export default function FileDropzone({ file, onChange, accept, hint, error, disa
         }}
         onDragLeave={() => setDragging(false)}
         onDrop={handleDrop}
-        className={`flex w-full flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-4 py-8 text-center transition disabled:cursor-not-allowed disabled:opacity-60 ${
-          dragging ? 'border-brand-500 bg-brand-50' : 'border-gray-300 hover:border-brand-500 hover:bg-gray-50'
+        className={`group flex w-full flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed px-6 py-10 text-center transition disabled:cursor-not-allowed disabled:opacity-60 ${
+          dragging
+            ? 'border-brand-500 bg-brand-50/70'
+            : 'border-slate-200 bg-slate-50/50 hover:border-brand-400 hover:bg-brand-50/30'
         }`}
       >
-        <UploadCloud className="size-8 text-gray-400" />
-        <span className="text-sm text-gray-700">
-          <span className="font-semibold text-brand-600">Click to upload</span> or drag and drop
+        <span className={`flex size-12 items-center justify-center rounded-xl bg-white shadow-[var(--shadow-card)] ring-1 ring-slate-200 transition group-hover:-translate-y-0.5 ${dragging ? 'text-brand-600' : 'text-slate-500 group-hover:text-brand-600'}`}>
+          <UploadCloud className="size-6" />
         </span>
-        <span className="text-xs text-gray-500">{hint}</span>
+        <span className="text-sm text-slate-600">
+          <span className="font-semibold text-brand-600">Click to upload</span> or drag and drop your {label}
+        </span>
+        <span className="text-xs text-slate-400">{hint}</span>
       </button>
-      <input
-        ref={inputRef}
-        type="file"
-        accept={accept}
-        className="hidden"
-        onChange={(event) => pickFile(event.target.files)}
-      />
+      {input}
       {error && <p className="field-error">{error}</p>}
     </div>
   );

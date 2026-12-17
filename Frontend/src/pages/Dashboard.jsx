@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Chart from 'react-apexcharts';
 import toast from 'react-hot-toast';
-import { BarChart3, FilePlus2, Files, ThumbsDown, ThumbsUp, Scale } from 'lucide-react';
+import dayjs from 'dayjs';
+import { ArrowRight, Files, Gauge, Plus, ThumbsDown, ThumbsUp, Scale, Upload, ScanSearch, FileCheck2 } from 'lucide-react';
+import PageHeader from '../components/PageHeader.jsx';
 import StatCard from '../components/StatCard.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import ComparisonList from '../components/ComparisonList.jsx';
@@ -12,25 +14,108 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { VERDICT_STYLES } from '../utils/format.js';
 import useDocumentTitle from '../hooks/useDocumentTitle.js';
 
-function VerdictDonut({ counts }) {
-  const series = [counts.strong, counts.average, counts.weak];
+const VERDICTS = [
+  { key: 'strong', label: 'Strong Match', range: '75–100' },
+  { key: 'average', label: 'Average Match', range: '50–74' },
+  { key: 'weak', label: 'Weak Match', range: '0–49' },
+];
+
+const STEPS = [
+  { icon: Upload, title: 'Add the job description', text: 'Upload a PDF, DOCX or TXT, or paste the text.' },
+  { icon: FileCheck2, title: 'Upload the resume', text: 'One PDF or DOCX resume per comparison.' },
+  { icon: ScanSearch, title: 'Get an explainable score', text: 'Every JD skill checked, with resume evidence.' },
+];
+
+function greeting() {
+  const hour = new Date().getHours();
+  if (hour < 12) return 'Good morning';
+  if (hour < 17) return 'Good afternoon';
+  return 'Good evening';
+}
+
+function VerdictBreakdown({ counts, total }) {
   const options = {
-    labels: ['Strong Match', 'Average Match', 'Weak Match'],
-    colors: [VERDICT_STYLES['Strong Match'].hex, VERDICT_STYLES['Average Match'].hex, VERDICT_STYLES['Weak Match'].hex],
-    legend: { position: 'bottom', fontFamily: 'Inter Variable, sans-serif' },
+    labels: VERDICTS.map((v) => v.label),
+    colors: VERDICTS.map((v) => VERDICT_STYLES[v.label].hex),
+    legend: { show: false },
     dataLabels: { enabled: false },
-    stroke: { width: 2 },
-    chart: { fontFamily: 'Inter Variable, sans-serif' },
+    stroke: { width: 3, colors: ['#fff'] },
+    tooltip: { y: { formatter: (value) => `${value} comparison${value === 1 ? '' : 's'}` } },
+    states: { hover: { filter: { type: 'darken', value: 0.9 } } },
+    chart: { fontFamily: 'Inter Variable, sans-serif', animations: { speed: 500 } },
     plotOptions: {
       pie: {
+        expandOnClick: false,
         donut: {
-          size: '68%',
-          labels: { show: true, total: { show: true, label: 'Total', fontSize: '13px' } },
+          size: '74%',
+          labels: {
+            show: true,
+            name: { offsetY: 18, fontSize: '12px', color: '#64748b' },
+            value: { offsetY: -14, fontSize: '28px', fontWeight: 600, fontFamily: 'Poppins, sans-serif', color: '#0f172a' },
+            total: { show: true, label: 'Comparisons', fontSize: '12px', color: '#64748b' },
+          },
         },
       },
     },
   };
-  return <Chart type="donut" series={series} options={options} height={280} />;
+
+  return (
+    <>
+      <Chart type="donut" series={VERDICTS.map((v) => counts[v.key])} options={options} height={230} />
+      <ul className="mt-4 space-y-2.5">
+        {VERDICTS.map((v) => {
+          const count = counts[v.key];
+          const pct = total ? Math.round((count / total) * 100) : 0;
+          return (
+            <li key={v.key} className="flex items-center gap-3 text-sm">
+              <span className={`size-2.5 rounded-full ${VERDICT_STYLES[v.label].dot}`} />
+              <span className="flex-1 text-slate-600">
+                {v.label} <span className="text-xs text-slate-400">({v.range})</span>
+              </span>
+              <span className="font-medium text-slate-900">{count}</span>
+              <span className="w-10 text-right text-xs text-slate-400">{pct}%</span>
+            </li>
+          );
+        })}
+      </ul>
+    </>
+  );
+}
+
+function GettingStarted() {
+  return (
+    <div className="card overflow-hidden">
+      <div className="grid lg:grid-cols-5">
+        <div className="relative overflow-hidden bg-brand-950 p-8 lg:col-span-2">
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgb(53_103_246/0.55),transparent_65%)]" />
+          <div className="relative">
+            <p className="eyebrow text-brand-300">Get started</p>
+            <h2 className="mt-2 text-2xl font-semibold text-white">Screen your first candidate</h2>
+            <p className="mt-2 text-sm leading-relaxed text-brand-100/80">
+              Compare one resume against one job description and get a match score you can explain.
+            </p>
+            <Link to="/compare" className="btn mt-6 bg-white text-brand-700 shadow-sm hover:bg-brand-50">
+              <Plus className="size-4" /> New Comparison
+            </Link>
+          </div>
+        </div>
+        <ol className="grid gap-px bg-slate-100 sm:grid-cols-3 lg:col-span-3">
+          {STEPS.map(({ icon: Icon, title, text }, index) => (
+            <li key={title} className="bg-white p-6">
+              <div className="flex items-center gap-3">
+                <span className="flex size-9 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
+                  <Icon className="size-[18px]" />
+                </span>
+                <span className="font-display text-xs font-semibold text-slate-400">STEP {index + 1}</span>
+              </div>
+              <p className="mt-4 text-sm font-semibold text-slate-900">{title}</p>
+              <p className="mt-1 text-sm text-slate-500">{text}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  );
 }
 
 export default function Dashboard() {
@@ -47,51 +132,74 @@ export default function Dashboard() {
   }, []);
 
   const stats = data?.stats;
-  const recent = data?.recent ?? [];
-  const isEmpty = !loading && stats?.total === 0;
+  const total = stats?.total ?? 0;
+  const counts = stats?.verdictCounts ?? { strong: 0, average: 0, weak: 0 };
+  const share = (n) => (total ? Math.round((n / total) * 100) : 0);
+  const isEmpty = !loading && total === 0;
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold">Hi, {user?.name?.split(' ')[0]}</h1>
-          <p className="text-sm text-gray-500">Here is how your screened candidates look.</p>
-        </div>
-        <Link to="/compare" className="btn btn-primary">
-          <FilePlus2 className="size-4" />
-          New Comparison
-        </Link>
-      </div>
+      <PageHeader
+        eyebrow={dayjs().format('dddd, D MMMM')}
+        title={`${greeting()}, ${user?.name?.split(' ')[0] ?? ''}`}
+        description="Here is an overview of the candidates you have screened."
+        actions={
+          <Link to="/compare" className="btn btn-primary md:hidden">
+            <Plus className="size-4" /> New Comparison
+          </Link>
+        }
+      />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        <StatCard label="Total comparisons" value={stats?.total ?? 0} icon={Files} loading={loading} />
-        <StatCard label="Average score" value={stats?.averageScore ?? 0} icon={BarChart3} loading={loading} />
-        <StatCard label="Strong" value={stats?.verdictCounts.strong ?? 0} icon={ThumbsUp} accent="bg-green-50 text-green-600" loading={loading} />
-        <StatCard label="Average" value={stats?.verdictCounts.average ?? 0} icon={Scale} accent="bg-amber-50 text-amber-600" loading={loading} />
-        <StatCard label="Weak" value={stats?.verdictCounts.weak ?? 0} icon={ThumbsDown} accent="bg-red-50 text-red-600" loading={loading} />
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+        <div className="col-span-2 lg:col-span-1">
+          <StatCard label="Comparisons" value={total} hint="All time" icon={Files} loading={loading} />
+        </div>
+        <div className="col-span-2 lg:col-span-1">
+          <StatCard label="Average score" value={stats?.averageScore ?? 0} suffix="/100" share={stats?.averageScore ?? 0} icon={Gauge} loading={loading} />
+        </div>
+        <StatCard label="Strong" value={counts.strong} share={share(counts.strong)} hint={`${share(counts.strong)}% of total`} icon={ThumbsUp} accent="bg-emerald-50 text-emerald-600" bar="bg-emerald-500" loading={loading} />
+        <StatCard label="Average" value={counts.average} share={share(counts.average)} hint={`${share(counts.average)}% of total`} icon={Scale} accent="bg-amber-50 text-amber-600" bar="bg-amber-500" loading={loading} />
+        <div className="col-span-2 lg:col-span-1">
+          <StatCard label="Weak" value={counts.weak} share={share(counts.weak)} hint={`${share(counts.weak)}% of total`} icon={ThumbsDown} accent="bg-rose-50 text-rose-600" bar="bg-rose-500" loading={loading} />
+        </div>
       </div>
 
       {isEmpty ? (
-        <div className="card">
-          <EmptyState message="Upload a job description and a resume to get your first match score." />
-        </div>
+        <>
+          <GettingStarted />
+          <div className="card">
+            <EmptyState message="Your screened candidates will appear here." showAction={false} />
+          </div>
+        </>
       ) : (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          <section className="card p-5">
-            <h2 className="mb-2 font-semibold">Verdicts</h2>
-            {loading ? (
-              <div className="skeleton mx-auto mt-6 size-48 rounded-full" />
-            ) : (
-              <VerdictDonut counts={stats.verdictCounts} />
-            )}
+          <section className="card overflow-hidden lg:col-span-2">
+            <div className="card-header">
+              <div>
+                <h2 className="card-title">Recent comparisons</h2>
+                <p className="text-xs text-slate-500">Your 5 latest screenings</p>
+              </div>
+              <Link to="/history" className="btn btn-ghost px-2.5 text-brand-600 hover:text-brand-700">
+                View all <ArrowRight className="size-4" />
+              </Link>
+            </div>
+            <ComparisonList items={data?.recent ?? []} loading={loading} skeletonRows={5} compact />
           </section>
 
-          <section className="card overflow-hidden lg:col-span-2">
-            <div className="flex items-center justify-between border-b border-gray-200 px-5 py-4">
-              <h2 className="font-semibold">Recent comparisons</h2>
-              <Link to="/history" className="text-sm font-medium text-brand-600 hover:underline">View all</Link>
+          <section className="card p-5">
+            <h2 className="card-title">Verdict breakdown</h2>
+            <p className="text-xs text-slate-500">Share of each verdict across all comparisons</p>
+            <div className="mt-4">
+              {loading ? (
+                <div className="space-y-4">
+                  <div className="skeleton mx-auto size-44 rounded-full" />
+                  <div className="skeleton h-4 w-full" />
+                  <div className="skeleton h-4 w-full" />
+                </div>
+              ) : (
+                <VerdictBreakdown counts={counts} total={total} />
+              )}
             </div>
-            <ComparisonList items={recent} loading={loading} skeletonRows={5} />
           </section>
         </div>
       )}

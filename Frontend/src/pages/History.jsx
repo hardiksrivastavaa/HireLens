@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { ChevronLeft, ChevronRight, Search, X } from 'lucide-react';
+import { ArrowDownUp, ChevronLeft, ChevronRight, Plus, Search, SlidersHorizontal, X } from 'lucide-react';
+import PageHeader from '../components/PageHeader.jsx';
 import ComparisonList from '../components/ComparisonList.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import { listComparisons } from '../api/comparisonApi.js';
 import { getErrorMessage } from '../api/axios.js';
+import { VERDICT_STYLES } from '../utils/format.js';
 import useDebounce from '../hooks/useDebounce.js';
 import useDocumentTitle from '../hooks/useDocumentTitle.js';
 
@@ -13,16 +15,44 @@ const PAGE_SIZE = 10;
 const DEFAULTS = { search: '', verdict: 'all', minScore: '0', maxScore: '100', sort: 'newest', page: '1' };
 
 const VERDICTS = [
-  ['all', 'All'],
-  ['strong', 'Strong'],
-  ['average', 'Average'],
-  ['weak', 'Weak'],
+  { value: 'all', label: 'All' },
+  { value: 'strong', label: 'Strong', dot: VERDICT_STYLES['Strong Match'].dot },
+  { value: 'average', label: 'Average', dot: VERDICT_STYLES['Average Match'].dot },
+  { value: 'weak', label: 'Weak', dot: VERDICT_STYLES['Weak Match'].dot },
 ];
 
 const clampScore = (value, fallback) => {
   const n = Number(value);
   return Number.isFinite(n) && value !== '' ? Math.min(100, Math.max(0, Math.round(n))) : fallback;
 };
+
+/** Page numbers with gaps, e.g. 1 … 4 5 6 … 12. */
+function pageList(page, totalPages) {
+  const pages = new Set([1, totalPages, page - 1, page, page + 1]);
+  const sorted = [...pages].filter((p) => p >= 1 && p <= totalPages).sort((a, b) => a - b);
+  const result = [];
+  sorted.forEach((p, i) => {
+    if (i > 0 && p - sorted[i - 1] > 1) result.push('…');
+    result.push(p);
+  });
+  return result;
+}
+
+function ScoreInput({ label, value, fallback, onCommit }) {
+  return (
+    <input
+      type="number"
+      min={0}
+      max={100}
+      defaultValue={value}
+      key={`${label}-${value}`}
+      onBlur={(event) => onCommit(clampScore(event.target.value, fallback))}
+      onKeyDown={(event) => event.key === 'Enter' && event.currentTarget.blur()}
+      className="input w-[4.5rem] py-2 text-center"
+      aria-label={label}
+    />
+  );
+}
 
 export default function History() {
   useDocumentTitle('History');
@@ -72,10 +102,11 @@ export default function History() {
     };
   }, [queryKey]);
 
-  const hasFilters =
-    query.search || query.verdict !== 'all' || query.minScore !== 0 || query.maxScore !== 100;
+  const hasFilters = query.search || query.verdict !== 'all' || query.minScore !== 0 || query.maxScore !== 100;
   const { page, totalPages, total } = data.pagination;
   const noData = !loading && total === 0;
+  const firstRow = (page - 1) * PAGE_SIZE + 1;
+  const lastRow = Math.min(page * PAGE_SIZE, total);
 
   function clearFilters() {
     setSearchInput('');
@@ -84,130 +115,138 @@ export default function History() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold">History</h1>
-        <p className="text-sm text-gray-500">All your saved comparisons.</p>
-      </div>
-
-      <div className="card space-y-4 p-4">
-        <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-gray-400" />
-          <input
-            type="search"
-            value={searchInput}
-            onChange={(event) => setSearchInput(event.target.value)}
-            placeholder="Search by candidate name or job title"
-            className="input pl-9"
-            aria-label="Search comparisons"
-          />
-        </div>
-
-        <div className="flex flex-col gap-4 md:flex-row md:flex-wrap md:items-end">
-          <div>
-            <span className="label">Verdict</span>
-            <div className="inline-flex rounded-lg border border-gray-300 p-0.5" role="group" aria-label="Filter by verdict">
-              {VERDICTS.map(([value, label]) => (
-                <button
-                  key={value}
-                  type="button"
-                  onClick={() => updateParams({ verdict: value })}
-                  aria-pressed={query.verdict === value}
-                  className={`rounded-md px-3 py-1.5 text-sm font-medium transition ${
-                    query.verdict === value ? 'bg-brand-600 text-white' : 'text-gray-600 hover:bg-gray-100'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <span className="label">Score range</span>
-            <div className="flex items-center gap-2">
-              <input
-                type="number"
-                min={0}
-                max={100}
-                defaultValue={query.minScore}
-                key={`min-${query.minScore}`}
-                onBlur={(event) => updateParams({ minScore: clampScore(event.target.value, 0) })}
-                onKeyDown={(event) => event.key === 'Enter' && event.currentTarget.blur()}
-                className="input w-20"
-                aria-label="Minimum score"
-              />
-              <span className="text-gray-400">to</span>
-              <input
-                type="number"
-                min={0}
-                max={100}
-                defaultValue={query.maxScore}
-                key={`max-${query.maxScore}`}
-                onBlur={(event) => updateParams({ maxScore: clampScore(event.target.value, 100) })}
-                onKeyDown={(event) => event.key === 'Enter' && event.currentTarget.blur()}
-                className="input w-20"
-                aria-label="Maximum score"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label htmlFor="sort" className="label">Sort</label>
-            <select
-              id="sort"
-              value={query.sort}
-              onChange={(event) => updateParams({ sort: event.target.value })}
-              className="input w-auto"
-            >
-              <option value="newest">Newest first</option>
-              <option value="score_desc">Score: high to low</option>
-              <option value="score_asc">Score: low to high</option>
-            </select>
-          </div>
-
-          {hasFilters && (
-            <button type="button" onClick={clearFilters} className="btn btn-secondary md:ml-auto">
-              <X className="size-4" /> Clear filters
-            </button>
-          )}
-        </div>
-      </div>
+      <PageHeader
+        title="History"
+        description="Every comparison you have run, saved automatically."
+        actions={
+          <Link to="/compare" className="btn btn-primary md:hidden">
+            <Plus className="size-4" /> New Comparison
+          </Link>
+        }
+      />
 
       <div className="card overflow-hidden">
+        {/* Toolbar */}
+        <div className="space-y-4 border-b border-slate-100 p-4 sm:p-5">
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+            <div className="relative flex-1">
+              <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400" />
+              <input
+                type="search"
+                value={searchInput}
+                onChange={(event) => setSearchInput(event.target.value)}
+                placeholder="Search by candidate name or job title…"
+                className="input pl-9"
+                aria-label="Search comparisons"
+              />
+            </div>
+            <div className="flex items-center gap-2">
+              <ArrowDownUp className="size-4 shrink-0 text-slate-400" />
+              <select
+                value={query.sort}
+                onChange={(event) => updateParams({ sort: event.target.value })}
+                className="input w-full py-2.5 lg:w-48"
+                aria-label="Sort"
+              >
+                <option value="newest">Newest first</option>
+                <option value="score_desc">Score: high to low</option>
+                <option value="score_asc">Score: low to high</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+            <div className="inline-flex w-full rounded-lg bg-slate-100 p-1 sm:w-auto" role="group" aria-label="Filter by verdict">
+              {VERDICTS.map(({ value, label, dot }) => {
+                const active = query.verdict === value;
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => updateParams({ verdict: value })}
+                    aria-pressed={active}
+                    className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition sm:flex-none ${
+                      active ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'
+                    }`}
+                  >
+                    {dot && <span className={`size-1.5 rounded-full ${dot}`} />}
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex items-center gap-2 text-sm text-slate-500">
+              <SlidersHorizontal className="size-4 text-slate-400" />
+              <span>Score</span>
+              <ScoreInput label="Minimum score" value={query.minScore} fallback={0} onCommit={(v) => updateParams({ minScore: v })} />
+              <span className="text-slate-300">–</span>
+              <ScoreInput label="Maximum score" value={query.maxScore} fallback={100} onCommit={(v) => updateParams({ maxScore: v })} />
+            </div>
+
+            {hasFilters && (
+              <button type="button" onClick={clearFilters} className="btn btn-ghost px-2.5 sm:ml-auto">
+                <X className="size-4" /> Clear filters
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Results */}
         {noData ? (
           hasFilters ? (
-            <EmptyState title="No matching comparisons" message="Try a different search or filter." showAction={false} />
+            <EmptyState title="No matching comparisons" message="Try a different search, verdict or score range." showAction={false} />
           ) : (
-            <EmptyState message="Run your first comparison to see it here." />
+            <EmptyState message="Run your first comparison and it will be saved here." />
           )
         ) : (
           <>
             <ComparisonList items={data.comparisons} loading={loading} skeletonRows={PAGE_SIZE} />
-            <div className="flex items-center justify-between border-t border-gray-200 px-4 py-3 text-sm">
-              <span className="text-gray-500">
-                {loading ? 'Loading…' : `${total} comparison${total === 1 ? '' : 's'}`}
+            <div className="flex flex-col items-center justify-between gap-3 border-t border-slate-100 px-5 py-3.5 text-sm sm:flex-row">
+              <span className="text-slate-500">
+                {loading ? (
+                  'Loading…'
+                ) : (
+                  <>
+                    Showing <span className="font-medium text-slate-900">{firstRow}–{lastRow}</span> of{' '}
+                    <span className="font-medium text-slate-900">{total}</span>
+                  </>
+                )}
               </span>
-              <div className="flex items-center gap-2">
+              <nav className="flex items-center gap-1" aria-label="Pagination">
                 <button
-                  className="btn btn-secondary px-2.5 py-1.5"
+                  className="btn-icon"
                   onClick={() => updateParams({ page: page - 1 }, false)}
                   disabled={loading || page <= 1}
                   aria-label="Previous page"
                 >
                   <ChevronLeft className="size-4" />
                 </button>
-                <span className="text-gray-600">
-                  Page {page} of {totalPages}
-                </span>
+                {pageList(page, totalPages).map((p, i) =>
+                  p === '…' ? (
+                    <span key={`gap-${i}`} className="px-1 text-slate-400">…</span>
+                  ) : (
+                    <button
+                      key={p}
+                      onClick={() => updateParams({ page: p }, false)}
+                      aria-current={p === page ? 'page' : undefined}
+                      className={`size-9 rounded-lg text-sm font-medium transition ${
+                        p === page ? 'bg-brand-600 text-white shadow-[var(--shadow-brand)]' : 'text-slate-600 hover:bg-slate-100'
+                      }`}
+                    >
+                      {p}
+                    </button>
+                  ),
+                )}
                 <button
-                  className="btn btn-secondary px-2.5 py-1.5"
+                  className="btn-icon"
                   onClick={() => updateParams({ page: page + 1 }, false)}
                   disabled={loading || page >= totalPages}
                   aria-label="Next page"
                 >
                   <ChevronRight className="size-4" />
                 </button>
-              </div>
+              </nav>
             </div>
           </>
         )}

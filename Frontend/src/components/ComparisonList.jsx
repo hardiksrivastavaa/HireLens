@@ -1,24 +1,43 @@
 import { useNavigate } from 'react-router-dom';
+import { ChevronRight } from 'lucide-react';
+import Avatar from './Avatar.jsx';
 import VerdictBadge from './VerdictBadge.jsx';
-import { formatShortDate, orDash, scoreColor } from '../utils/format.js';
+import { formatDate, formatShortDate, fromNow, orDash, scoreColor } from '../utils/format.js';
 
-function SkeletonRows({ rows }) {
+/** Score number with a short bar under it. */
+function ScoreCell({ score }) {
+  return (
+    <div className="w-16">
+      <span className="font-display text-sm font-semibold text-slate-900">{score}</span>
+      <div className="mt-1 h-1 overflow-hidden rounded-full bg-slate-100">
+        <div className="h-full rounded-full" style={{ width: `${score}%`, background: scoreColor(score) }} />
+      </div>
+    </div>
+  );
+}
+
+function SkeletonRows({ rows, compact }) {
   return Array.from({ length: rows }, (_, i) => (
     <tr key={i}>
-      {Array.from({ length: 6 }, (__, j) => (
-        <td key={j} className="px-4 py-3.5">
-          <div className="skeleton h-4 w-full max-w-32" />
-        </td>
+      <td className="px-5 py-3.5">
+        <div className="flex items-center gap-3">
+          <div className="skeleton size-8 rounded-full" />
+          <div className="skeleton h-4 w-28" />
+        </div>
+      </td>
+      {Array.from({ length: compact ? 3 : 5 }, (__, j) => (
+        <td key={j} className="px-5 py-3.5"><div className="skeleton h-4 w-20" /></td>
       ))}
+      <td />
     </tr>
   ));
 }
 
 /**
- * Table of comparisons on desktop, stacked cards on mobile.
- * Clicking a row opens its result page.
+ * Table of comparisons on desktop, stacked rows on mobile.
+ * Clicking a row opens its result page. `compact` hides the company column.
  */
-export default function ComparisonList({ items, loading, skeletonRows = 5 }) {
+export default function ComparisonList({ items, loading, skeletonRows = 5, compact = false }) {
   const navigate = useNavigate();
   const open = (id) => navigate(`/comparisons/${id}`);
 
@@ -27,19 +46,20 @@ export default function ComparisonList({ items, loading, skeletonRows = 5 }) {
       {/* Desktop / tablet */}
       <div className="hidden overflow-x-auto md:block">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-gray-200 bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
-            <tr>
-              <th className="px-4 py-3 font-medium">Candidate</th>
-              <th className="px-4 py-3 font-medium">Job title</th>
-              <th className="px-4 py-3 font-medium">Company</th>
-              <th className="px-4 py-3 font-medium">Score</th>
-              <th className="px-4 py-3 font-medium">Verdict</th>
-              <th className="px-4 py-3 font-medium">Date</th>
+          <thead>
+            <tr className="border-b border-slate-100 bg-slate-50/60 text-xs font-medium text-slate-500">
+              <th className="px-5 py-3 font-medium">Candidate</th>
+              {!compact && <th className="px-5 py-3 font-medium">Role</th>}
+              {!compact && <th className="px-5 py-3 font-medium">Company</th>}
+              <th className="px-5 py-3 font-medium">Score</th>
+              <th className="px-5 py-3 font-medium">Verdict</th>
+              <th className="px-5 py-3 font-medium">Date</th>
+              <th className="w-10" />
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
+          <tbody className="divide-y divide-slate-100">
             {loading ? (
-              <SkeletonRows rows={skeletonRows} />
+              <SkeletonRows rows={skeletonRows} compact={compact} />
             ) : (
               items.map((item) => (
                 <tr
@@ -47,16 +67,28 @@ export default function ComparisonList({ items, loading, skeletonRows = 5 }) {
                   onClick={() => open(item._id)}
                   onKeyDown={(event) => event.key === 'Enter' && open(item._id)}
                   tabIndex={0}
-                  className="cursor-pointer hover:bg-gray-50 focus:bg-brand-50 focus:outline-none"
+                  className="group cursor-pointer transition-colors hover:bg-slate-50/80 focus:bg-brand-50/50 focus:outline-none"
                 >
-                  <td className="px-4 py-3.5 font-medium text-gray-900">{orDash(item.candidate?.name)}</td>
-                  <td className="px-4 py-3.5 text-gray-700">{orDash(item.jd?.title)}</td>
-                  <td className="px-4 py-3.5 text-gray-500">{orDash(item.jd?.company)}</td>
-                  <td className="px-4 py-3.5 font-semibold" style={{ color: scoreColor(item.result.score) }}>
-                    {item.result.score}
+                  <td className="px-5 py-3.5">
+                    <div className="flex items-center gap-3">
+                      <Avatar name={item.candidate?.name} />
+                      <div className="min-w-0">
+                        <p className="font-medium whitespace-nowrap text-slate-900">{orDash(item.candidate?.name)}</p>
+                        {/* The compact table shows the role under the name instead of in its own column */}
+                        {compact && <p className="max-w-52 truncate text-xs text-slate-500">{orDash(item.jd?.title)}</p>}
+                      </div>
+                    </div>
                   </td>
-                  <td className="px-4 py-3.5"><VerdictBadge verdict={item.result.verdict} /></td>
-                  <td className="whitespace-nowrap px-4 py-3.5 text-gray-500">{formatShortDate(item.createdAt)}</td>
+                  {!compact && <td className="max-w-56 truncate px-5 py-3.5 text-slate-700">{orDash(item.jd?.title)}</td>}
+                  {!compact && <td className="px-5 py-3.5 text-slate-500">{orDash(item.jd?.company)}</td>}
+                  <td className="px-5 py-3.5"><ScoreCell score={item.result.score} /></td>
+                  <td className="px-5 py-3.5"><VerdictBadge verdict={item.result.verdict} /></td>
+                  <td className="px-5 py-3.5 whitespace-nowrap text-slate-500" title={formatDate(item.createdAt)}>
+                    {compact ? fromNow(item.createdAt) : formatShortDate(item.createdAt)}
+                  </td>
+                  <td className="pr-4 text-slate-300 group-hover:text-slate-500">
+                    <ChevronRight className="size-4" />
+                  </td>
                 </tr>
               ))
             )}
@@ -65,28 +97,35 @@ export default function ComparisonList({ items, loading, skeletonRows = 5 }) {
       </div>
 
       {/* Mobile */}
-      <ul className="divide-y divide-gray-100 md:hidden">
+      <ul className="divide-y divide-slate-100 md:hidden">
         {loading
           ? Array.from({ length: skeletonRows }, (_, i) => (
-              <li key={i} className="space-y-2 p-4">
-                <div className="skeleton h-4 w-1/2" />
-                <div className="skeleton h-3 w-2/3" />
+              <li key={i} className="flex items-center gap-3 p-4">
+                <div className="skeleton size-10 rounded-full" />
+                <div className="flex-1 space-y-2">
+                  <div className="skeleton h-4 w-1/2" />
+                  <div className="skeleton h-3 w-2/3" />
+                </div>
               </li>
             ))
           : items.map((item) => (
               <li key={item._id}>
-                <button onClick={() => open(item._id)} className="flex w-full items-center gap-3 p-4 text-left hover:bg-gray-50">
-                  <span className="text-xl font-bold" style={{ color: scoreColor(item.result.score) }}>
-                    {item.result.score}
-                  </span>
+                <button onClick={() => open(item._id)} className="flex w-full items-center gap-3 p-4 text-left active:bg-slate-50">
+                  <Avatar name={item.candidate?.name} size="md" />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium">{orDash(item.candidate?.name)}</span>
-                    <span className="block truncate text-xs text-gray-500">
+                    <span className="block truncate font-medium text-slate-900">{orDash(item.candidate?.name)}</span>
+                    <span className="block truncate text-xs text-slate-500">
                       {orDash(item.jd?.title)}
-                      {item.jd?.company ? ` · ${item.jd.company}` : ''} · {formatShortDate(item.createdAt)}
+                      {item.jd?.company ? ` · ${item.jd.company}` : ''}
+                    </span>
+                    <span className="mt-1.5 flex items-center gap-2">
+                      <VerdictBadge verdict={item.result.verdict} />
+                      <span className="text-xs text-slate-400">{fromNow(item.createdAt)}</span>
                     </span>
                   </span>
-                  <VerdictBadge verdict={item.result.verdict} />
+                  <span className="font-display text-2xl font-semibold" style={{ color: scoreColor(item.result.score) }}>
+                    {item.result.score}
+                  </span>
                 </button>
               </li>
             ))}

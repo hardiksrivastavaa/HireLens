@@ -3,8 +3,9 @@ import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import toast from 'react-hot-toast';
-import { Loader2 } from 'lucide-react';
+import { ArrowRight, Loader2, Lock, Mail, UserRound } from 'lucide-react';
 import AuthLayout from '../components/AuthLayout.jsx';
+import FormField from '../components/FormField.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { getErrorMessage } from '../api/axios.js';
 import useDocumentTitle from '../hooks/useDocumentTitle.js';
@@ -39,33 +40,26 @@ export default function Register() {
     }
   }
 
-  const field = (id, label, type, autoComplete) => (
-    <div>
-      <label htmlFor={id} className="label">{label}</label>
-      <input id={id} type={type} autoComplete={autoComplete} className="input" {...register(id)} />
-      {errors[id] && <p className="field-error">{errors[id].message}</p>}
-    </div>
-  );
-
   return (
     <AuthLayout
       title="Create your account"
-      subtitle="Start screening resumes in under 30 seconds."
+      subtitle="Start screening resumes against job descriptions in minutes."
       footer={
         <>
           Already have an account?{' '}
-          <Link to="/login" className="font-medium text-brand-600 hover:underline">Log in</Link>
+          <Link to="/login" className="font-semibold text-brand-600 hover:text-brand-700">Log in</Link>
         </>
       }
     >
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
-        {field('name', 'Full name', 'text', 'name')}
-        {field('email', 'Email', 'email', 'email')}
-        {field('password', 'Password', 'password', 'new-password')}
-        {field('confirmPassword', 'Confirm password', 'password', 'new-password')}
-        <button type="submit" className="btn btn-primary w-full" disabled={isSubmitting}>
-          {isSubmitting && <Loader2 className="size-4 animate-spin" />}
+        <FormField id="name" label="Full name" icon={UserRound} autoComplete="name" placeholder="Priya Sharma" error={errors.name?.message} {...register('name')} />
+        <FormField id="email" label="Work email" type="email" icon={Mail} autoComplete="email" placeholder="you@company.com" error={errors.email?.message} {...register('email')} />
+        <FormField id="password" label="Password" type="password" icon={Lock} autoComplete="new-password" placeholder="At least 8 characters" hint="Use 8 or more characters." error={errors.password?.message} {...register('password')} />
+        <FormField id="confirmPassword" label="Confirm password" type="password" icon={Lock} autoComplete="new-password" placeholder="Repeat your password" error={errors.confirmPassword?.message} {...register('confirmPassword')} />
+        <button type="submit" className="btn btn-primary mt-2 w-full py-2.5" disabled={isSubmitting}>
+          {isSubmitting ? <Loader2 className="size-4 animate-spin" /> : null}
           Create account
+          {!isSubmitting && <ArrowRight className="size-4" />}
         </button>
       </form>
     </AuthLayout>
