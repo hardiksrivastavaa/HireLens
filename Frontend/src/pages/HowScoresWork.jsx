@@ -110,7 +110,7 @@ const NOTES = [
 
 function SectionCard({ icon: Icon, iconClass, title, weight, children }) {
   return (
-    <section className="card flex flex-col p-6">
+    <section className="card flex min-w-0 flex-col p-5 sm:p-6">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <span className={`flex size-9 items-center justify-center rounded-lg ${iconClass}`}>
@@ -151,8 +151,8 @@ export default function HowScoresWork() {
 
       {/* Formula */}
       <section className="card overflow-hidden">
-        <div className="grid lg:grid-cols-5">
-          <div className="border-b border-slate-100 p-6 sm:p-8 lg:col-span-3 lg:border-r lg:border-b-0">
+        <div className="grid grid-cols-1 lg:grid-cols-5">
+          <div className="min-w-0 border-b border-slate-100 p-5 sm:p-8 lg:col-span-3 lg:border-r lg:border-b-0">
             <p className="eyebrow">The formula</p>
             <p className="mt-3 font-display text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
               Score = <span className="text-brand-600">60%</span> Skills + <span className="text-violet-600">25%</span>{' '}
@@ -167,7 +167,7 @@ export default function HowScoresWork() {
               ))}
             </div>
 
-            <div className="mt-5 grid gap-3 sm:grid-cols-3">
+            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
               {PILLARS.map(({ key, label, icon: Icon, soft, text }) => (
                 <div key={key} className="rounded-xl border border-slate-100 p-4">
                   <div className="flex items-center justify-between">
@@ -184,7 +184,7 @@ export default function HowScoresWork() {
           </div>
 
           {/* Who does what */}
-          <div className="bg-slate-50/60 p-6 sm:p-8 lg:col-span-2">
+          <div className="min-w-0 bg-slate-50/60 p-5 sm:p-8 lg:col-span-2">
             <p className="eyebrow">Who does what</p>
             <ol className="mt-4 space-y-5">
               {[
@@ -211,7 +211,7 @@ export default function HowScoresWork() {
       </section>
 
       {/* The three parts */}
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <SectionCard icon={ListChecks} iconClass="bg-brand-50 text-brand-600" title="Skills" weight={WEIGHTS.skills}>
           <ul className="space-y-2.5">
             {SKILL_ROWS.map(({ status, meaning }) => {
@@ -243,8 +243,8 @@ export default function HowScoresWork() {
       </div>
 
       {/* Caps + verdicts */}
-      <div className="grid gap-6 lg:grid-cols-2">
-        <section className="card p-6">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <section className="card min-w-0 p-5 sm:p-6">
           <div className="flex items-center gap-3">
             <span className="flex size-9 items-center justify-center rounded-lg bg-rose-50 text-rose-600">
               <ShieldAlert className="size-[18px]" />
@@ -254,7 +254,7 @@ export default function HowScoresWork() {
           <p className="mt-3 text-sm leading-relaxed text-slate-600">
             A candidate strong in everything else can still lack a core skill. To keep that from hiding, the final score is limited:
           </p>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <div className="mt-4 grid grid-cols-2 gap-3">
             <div className="rounded-xl bg-rose-50/60 p-4 ring-1 ring-inset ring-rose-100">
               <p className="text-xs font-medium text-rose-700">1 required skill missing</p>
               <p className="mt-1 font-display text-2xl font-semibold text-slate-900">
@@ -271,7 +271,7 @@ export default function HowScoresWork() {
           <p className="mt-3 text-xs text-slate-500">Missing preferred skills lower the skills part but never cap the score.</p>
         </section>
 
-        <section className="card p-6">
+        <section className="card min-w-0 p-5 sm:p-6">
           <div className="flex items-center gap-3">
             <span className="flex size-9 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
               <Target className="size-[18px]" />
@@ -294,12 +294,12 @@ export default function HowScoresWork() {
 
           <ul className="mt-4 divide-y divide-slate-100">
             {VERDICT_BANDS.map((band) => (
-              <li key={band.verdict} className="flex items-center gap-4 py-2.5 text-sm">
+              <li key={band.verdict} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2.5 text-sm">
                 <span className="w-32 shrink-0">
                   <VerdictBadge verdict={band.verdict} />
                 </span>
                 <span className="w-16 shrink-0 font-display font-semibold text-slate-900">{band.range}</span>
-                <span className="text-slate-500">{band.text}</span>
+                <span className="basis-full text-slate-500 sm:flex-1 sm:basis-auto">{band.text}</span>
               </li>
             ))}
           </ul>
@@ -307,19 +307,19 @@ export default function HowScoresWork() {
       </div>
 
       {/* Worked example */}
-      <section className="card p-6 sm:p-8">
+      <section className="card p-5 sm:p-8">
         <p className="eyebrow">Worked example</p>
         <h2 className="mt-1 font-display text-lg font-semibold text-slate-900">Frontend Developer, 2–4 years, B.Tech in CS</h2>
 
-        <div className="mt-5 grid gap-6 lg:grid-cols-5">
-          <div className="lg:col-span-3">
-            <div className="overflow-hidden rounded-xl border border-slate-100">
+        <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-5">
+          <div className="min-w-0 lg:col-span-3">
+            <div className="overflow-x-auto rounded-xl border border-slate-100">
               <table className="w-full text-left text-sm">
                 <thead className="bg-slate-50 text-xs text-slate-500">
                   <tr>
-                    <th className="px-4 py-2.5 font-medium">Skill</th>
-                    <th className="px-4 py-2.5 font-medium">Verdict</th>
-                    <th className="px-4 py-2.5 text-right font-medium">Points</th>
+                    <th className="px-3 py-2.5 sm:px-4 font-medium">Skill</th>
+                    <th className="px-3 py-2.5 sm:px-4 font-medium">Verdict</th>
+                    <th className="px-3 py-2.5 sm:px-4 text-right font-medium">Points</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -327,15 +327,15 @@ export default function HowScoresWork() {
                     const { chip, label } = STATUS_STYLES[s.status];
                     return (
                       <tr key={s.skill}>
-                        <td className="px-4 py-2.5">
+                        <td className="px-3 py-2.5 sm:px-4">
                           <span className="font-medium text-slate-900">{s.skill}</span>
-                          <span className="ml-2 text-[11px] font-medium tracking-wide text-slate-400 uppercase">{s.type}</span>
+                          <span className="block text-[11px] font-medium tracking-wide text-slate-400 uppercase sm:ml-2 sm:inline">{s.type}</span>
                         </td>
-                        <td className="px-4 py-2.5">
+                        <td className="px-3 py-2.5 sm:px-4">
                           <span className={`rounded-md px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${chip}`}>{label}</span>
                         </td>
-                        <td className="px-4 py-2.5 text-right font-display text-slate-700">
-                          {SKILL_POINTS[s.status]} × {weightOf(s.type)} = <span className="font-semibold text-slate-900">{SKILL_POINTS[s.status] * weightOf(s.type)}</span>
+                        <td className="px-3 py-2.5 text-right font-display whitespace-nowrap text-slate-700 sm:px-4">
+                          <span className="hidden sm:inline">{SKILL_POINTS[s.status]} × {weightOf(s.type)} = </span><span className="font-semibold text-slate-900">{SKILL_POINTS[s.status] * weightOf(s.type)}</span>
                         </td>
                       </tr>
                     );
@@ -382,7 +382,7 @@ export default function HowScoresWork() {
       </section>
 
       {/* Notes + CTA */}
-      <section className="card flex flex-col gap-6 p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
+      <section className="card flex flex-col gap-6 p-5 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
         <ul className="space-y-2">
           {NOTES.map((note) => (
             <li key={note} className="flex gap-2.5 text-sm text-slate-600">
@@ -391,7 +391,7 @@ export default function HowScoresWork() {
             </li>
           ))}
         </ul>
-        <Link to="/compare" className="btn btn-primary shrink-0">
+        <Link to="/compare" className="btn btn-primary w-full shrink-0 sm:w-auto">
           Try a comparison <ArrowRight className="size-4" />
         </Link>
       </section>
