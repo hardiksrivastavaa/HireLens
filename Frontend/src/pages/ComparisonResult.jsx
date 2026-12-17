@@ -7,7 +7,8 @@ import {
   Building2,
   CalendarClock,
   Download,
-  ExternalLink,
+  FileSearch,
+  FileUser,
   GraduationCap,
   Info,
   Lightbulb,
@@ -22,6 +23,7 @@ import VerdictBadge from '../components/VerdictBadge.jsx';
 import SkillChip, { STATUS_STYLES } from '../components/SkillChip.jsx';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import Avatar from '../components/Avatar.jsx';
+import IconAction from '../components/IconAction.jsx';
 import { deleteComparison, getComparison } from '../api/comparisonApi.js';
 import { getErrorMessage } from '../api/axios.js';
 import {
@@ -236,27 +238,17 @@ export default function ComparisonResult() {
                   for <span className="font-medium text-slate-700">{orDash(jd.title)}</span>
                   {jd.company && <> at <span className="font-medium text-slate-700">{jd.company}</span></>}
                 </span>
-                <span className="text-slate-300">·</span>
                 <span className="inline-flex items-center gap-1"><CalendarClock className="size-3.5" />{formatDate(comparison.createdAt)}</span>
               </p>
             </div>
           </div>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <a href={candidate.file.url} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">
-            <ExternalLink className="size-4" /> View resume
-          </a>
-          {jd.file?.url && (
-            <a href={jd.file.url} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">
-              <ExternalLink className="size-4" /> View JD
-            </a>
-          )}
-          <button className="btn btn-secondary" onClick={handleDownload}>
-            <Download className="size-4" /> Download report
-          </button>
-          <button className="btn btn-danger-soft" onClick={() => setConfirmOpen(true)}>
-            <Trash2 className="size-4" /> Delete
-          </button>
+        <div className="flex items-center gap-2.5">
+          <IconAction icon={FileUser} label="View resume" tone="blue" href={candidate.file.url} />
+          {jd.file?.url && <IconAction icon={FileSearch} label="View JD" tone="violet" href={jd.file.url} />}
+          <IconAction icon={Download} label="Download report" tone="green" onClick={handleDownload} />
+          <span className="mx-0.5 h-6 w-px bg-slate-200" aria-hidden="true" />
+          <IconAction icon={Trash2} label="Delete comparison" tone="red" onClick={() => setConfirmOpen(true)} />
         </div>
       </div>
 
