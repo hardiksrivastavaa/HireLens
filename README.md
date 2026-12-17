@@ -2,6 +2,10 @@
 
 Upload a Job Description and a Resume; AI checks every JD skill against the resume (with evidence) and the backend computes an explainable **Match Score (0–100)** and **Verdict**. Every comparison is saved to your account.
 
+**Live demo:** <https://hirelens-cjp.vercel.app> · API: <https://hirelens-api-s6bk.onrender.com/api/health>
+
+> The API runs on Render's free plan and sleeps after 15 minutes idle, so the first request can take up to ~50 seconds. Open the API link above first to wake it up.
+
 - **Backend:** Node.js 20+, Express 4, MongoDB (Mongoose), Gemini (`gemini-3.5-flash`), Cloudinary, [Clerk](https://clerk.com) for sign-up and sign-in
 - **Frontend:** React 19, Vite 7, Tailwind CSS 4, React Router 7
 
@@ -154,8 +158,20 @@ Deleting an account in Clerk (profile menu → **Manage account → Security →
 - **Deployed:** in the Clerk Dashboard → **Webhooks → Add endpoint**, use `https://<your-backend>/api/webhooks/clerk`, subscribe to `user.deleted`, and copy the **Signing secret** into `CLERK_WEBHOOK_SIGNING_SECRET`. Requests without a valid Clerk signature are rejected.
 - **Locally:** Clerk cannot reach `localhost`, so as a fallback the backend finishes the deletion the next time someone signs up with that email.
 
-## 9. Deploy (optional)
+## 9. Deploy
 
+The live demo runs on:
+
+| Part | Host | URL |
+|---|---|---|
+| Frontend | Vercel | <https://hirelens-cjp.vercel.app> |
+| Backend | Render (free) | <https://hirelens-api-s6bk.onrender.com> |
+| Auth | Clerk (development instance) | Webhook `user.deleted` → `https://hirelens-api-s6bk.onrender.com/api/webhooks/clerk` |
+
+Every push to `main` redeploys both. To deploy your own copy:
+
+- **MongoDB Atlas:** Network Access → allow `0.0.0.0/0` (Render's free plan has no fixed IP).
 - **Backend on Render:** Web Service, root `Backend`, build `npm install`, start `npm start`. Set all `.env` variables, with `NODE_ENV=production` and `CLIENT_URL` = your Vercel URL (Clerk only accepts tokens issued for that origin).
-- **Frontend on Vercel:** root `Frontend`, framework Vite, env `VITE_API_URL=https://<your-render-app>.onrender.com/api` and `VITE_CLERK_PUBLISHABLE_KEY`. `vercel.json` already rewrites all routes to `index.html`.
+- **Frontend on Vercel:** root `Frontend`, framework Vite, env `VITE_API_URL=https://<your-render-app>.onrender.com/api` and `VITE_CLERK_PUBLISHABLE_KEY`. `vercel.json` already rewrites all routes to `index.html`. `VITE_` values are public and built into the site (set them as *Config*, not *Secret*); redeploy after changing them.
+- **Clerk webhook:** Webhooks → Add Endpoint → `https://<your-render-app>.onrender.com/api/webhooks/clerk`, event `user.deleted`; put its signing secret in `CLERK_WEBHOOK_SIGNING_SECRET` on Render.
 - For production, create Clerk production keys (`npx -y clerk@latest deploy`) for a domain you own and use those instead of the `_test_` keys.
