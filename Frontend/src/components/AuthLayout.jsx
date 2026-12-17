@@ -1,4 +1,5 @@
 import { Check, FileSearch, Gauge, ShieldCheck } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import Logo from './Logo.jsx';
 
 const FEATURES = [
@@ -62,7 +63,9 @@ export default function AuthLayout({ title, subtitle, children, footer }) {
     <div className="flex min-h-screen bg-white">
       {/* Form side */}
       <div className="flex w-full flex-col px-6 py-8 sm:px-10 lg:w-[46%] xl:px-16">
-        <Logo />
+        <Link to="/" aria-label="HireLens home" className="self-start">
+          <Logo />
+        </Link>
         <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-10">
           <h1 className="text-[28px] font-semibold text-slate-900">{title}</h1>
           <p className="mt-2 text-sm text-slate-500">{subtitle}</p>

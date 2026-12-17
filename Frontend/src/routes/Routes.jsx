@@ -6,6 +6,7 @@ import AppLayout from '../components/AppLayout.jsx';
 import { LogoMark } from '../components/Logo.jsx';
 
 // Each page loads on demand, so charts and PDF code are only downloaded when needed.
+const Home = lazy(() => import('../pages/Home.jsx'));
 const Login = lazy(() => import('../pages/Login.jsx'));
 const Register = lazy(() => import('../pages/Register.jsx'));
 const Dashboard = lazy(() => import('../pages/Dashboard.jsx'));
@@ -42,6 +43,9 @@ export default function AppRoutes() {
   return (
     <Suspense fallback={<FullPageLoader />}>
       <Routes>
+        {/* Public landing page, for visitors and logged-in users alike */}
+        <Route path="/" element={<Home />} />
+
         <Route element={<GuestRoute />}>
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
@@ -49,7 +53,6 @@ export default function AppRoutes() {
 
         <Route element={<ProtectedRoute />}>
           <Route element={<AppLayout />}>
-            <Route path="/" element={<Navigate to="/dashboard" replace />} />
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/compare" element={<NewComparison />} />
             <Route path="/comparisons/:id" element={<ComparisonResult />} />
