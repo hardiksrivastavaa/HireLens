@@ -56,15 +56,20 @@ export default function AuthLayout({ title, subtitle, children, footer }) {
   return (
     <div className="flex min-h-dvh bg-white lg:h-dvh lg:overflow-hidden">
       {/* Form side */}
-      <div className="flex w-full flex-col px-6 py-6 sm:px-10 lg:w-[46%] lg:overflow-y-auto xl:px-16">
+      <div className="flex w-full flex-col px-6 py-5 sm:px-10 lg:w-[46%] lg:overflow-y-auto xl:px-16">
         <Link to="/" aria-label="HireLens home" className="self-start">
           <Logo />
         </Link>
-        <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-2">
-          <h1 className="text-[28px] font-semibold text-slate-900">{title}</h1>
-          <p className="mt-2 text-sm text-slate-500">{subtitle}</p>
-          <div className="mt-5">{children}</div>
-          <p className="mt-5 text-center text-sm text-slate-600">{footer}</p>
+        <div className="mx-auto flex w-full max-w-[26rem] flex-1 flex-col justify-center py-3">
+          {/* The form card: our .card style, with a footer band for the "switch page" link */}
+          <div className="card overflow-hidden">
+            <div className="px-6 pt-6 pb-5 sm:px-7">
+              <h1 className="text-2xl font-semibold text-slate-900">{title}</h1>
+              <p className="mt-1.5 text-sm text-slate-500">{subtitle}</p>
+              <div className="mt-5">{children}</div>
+            </div>
+            <p className="border-t border-slate-100 bg-slate-50/80 px-6 py-3.5 text-center text-sm text-slate-600">{footer}</p>
+          </div>
         </div>
         <p className="text-xs text-slate-400 [@media(max-height:700px)]:hidden">© {new Date().getFullYear()} HireLens · AI resume screening</p>
       </div>

@@ -9,7 +9,7 @@
 export const clerkEmbeddedElements = {
   rootBox: { width: '100%' },
   cardBox: { width: '100%', boxShadow: 'none', border: 'none', borderRadius: 0, overflow: 'visible' },
-  card: { width: '100%', boxShadow: 'none', border: 'none', background: 'transparent', padding: 2, gap: '1.5rem' },
+  card: { width: '100%', boxShadow: 'none', border: 'none', background: 'transparent', padding: 2, gap: '1.25rem' },
   header: { display: 'none' },
   footer: { background: 'transparent' },
   footerAction: { display: 'none' },

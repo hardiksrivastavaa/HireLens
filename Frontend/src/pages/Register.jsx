@@ -10,7 +10,7 @@ export default function Register() {
   return (
     <AuthLayout
       title="Create your account"
-      subtitle="Start screening resumes against job descriptions in minutes."
+      subtitle="Screen resumes against job descriptions in minutes."
       footer={
         <>
           Already have an account?{' '}
