@@ -26,9 +26,7 @@ export default function SkillChip({ skill }) {
         type="button"
         onClick={() => setOpen((value) => !value)}
         onBlur={() => setOpen(false)}
-        className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium ring-1 ring-inset transition hover:shadow-sm ${chip} ${
-          hasEvidence ? 'cursor-help' : 'cursor-default'
-        }`}
+        className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium ring-1 ring-inset transition hover:shadow-sm ${chip}`}
         aria-describedby={hasEvidence && open ? tooltipId : undefined}
       >
         <Icon className="size-3.5" strokeWidth={2.5} />

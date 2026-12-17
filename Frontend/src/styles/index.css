@@ -52,6 +52,28 @@
   ::selection {
     @apply bg-brand-100 text-brand-900;
   }
+
+  /* Tailwind 4 gives buttons the default arrow cursor; use the hand for everything clickable. */
+  button,
+  [role='button'],
+  [role='tab'],
+  a[href],
+  select,
+  summary,
+  label[for],
+  input[type='checkbox'],
+  input[type='radio'],
+  input[type='file'],
+  input[type='submit'],
+  input[type='button'],
+  input[type='reset'] {
+    cursor: pointer;
+  }
+  /* Disabled controls show they cannot be clicked */
+  :disabled,
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
 }
 
 /* ---------- Shared building blocks (Tailwind 4 custom utilities) ---------- */
@@ -115,18 +137,6 @@
 @utility bg-grid {
   background-image: radial-gradient(rgb(148 163 184 / 0.35) 1px, transparent 1px);
   background-size: 18px 18px;
-}
-
-/* ---------- nprogress loading bar in the brand colour ---------- */
-#nprogress .bar {
-  background: var(--color-brand-600) !important;
-  height: 2px !important;
-}
-#nprogress .peg {
-  box-shadow: 0 0 10px var(--color-brand-500), 0 0 5px var(--color-brand-500) !important;
-}
-#nprogress .spinner {
-  display: none !important;
 }
 
 /* ---------- Scrollbars: thin, slate, visible only while scrolling ---------- */
