@@ -379,62 +379,61 @@ export default function ComparisonResult() {
         </div>
       </section>
 
-      {/* Summary + details */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <section className="card p-6 lg:col-span-2">
-          <div className="flex items-center gap-2">
-            <span className="flex size-8 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
-              <Sparkles className="size-4" />
-            </span>
-            <h2 className="card-title">AI summary</h2>
-          </div>
-          <p className="mt-4 text-[15px] leading-relaxed text-slate-700">{result.summary || '—'}</p>
+      {/* AI summary (full width) */}
+      <section className="card p-6">
+        <div className="flex items-center gap-2">
+          <span className="flex size-8 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
+            <Sparkles className="size-4" />
+          </span>
+          <h2 className="card-title">AI summary</h2>
+        </div>
+        <p className="mt-4 text-[15px] leading-relaxed text-slate-700">{result.summary || '—'}</p>
 
-          {result.suggestions.length > 0 && (
-            <div className="mt-6 rounded-xl bg-amber-50/60 p-5 ring-1 ring-inset ring-amber-100">
-              <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-                <Lightbulb className="size-4 text-amber-500" /> What the candidate could add or learn
-              </h3>
-              <ol className="mt-3 space-y-2.5">
-                {result.suggestions.map((s, index) => (
-                  <li key={s} className="flex gap-3 text-sm text-slate-700">
-                    <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-white font-display text-[11px] font-semibold text-amber-600 ring-1 ring-amber-200">
-                      {index + 1}
-                    </span>
-                    {s}
-                  </li>
-                ))}
-              </ol>
-            </div>
-          )}
+        {result.suggestions.length > 0 && (
+          <div className="mt-6 rounded-xl bg-amber-50/60 p-5 ring-1 ring-inset ring-amber-100">
+            <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+              <Lightbulb className="size-4 text-amber-500" /> What the candidate could add or learn
+            </h3>
+            <ol className="mt-3 space-y-2.5">
+              {result.suggestions.map((s, index) => (
+                <li key={s} className="flex gap-3 text-sm text-slate-700">
+                  <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-white font-display text-[11px] font-semibold text-amber-600 ring-1 ring-amber-200">
+                    {index + 1}
+                  </span>
+                  {s}
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+      </section>
+
+      {/* Candidate and job details, side by side */}
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <section className="card h-full p-5">
+          <h2 className="card-title mb-2 flex items-center gap-2">
+            <UserRound className="size-4 text-brand-600" /> Candidate
+          </h2>
+          <dl className="divide-y divide-slate-100">
+            <DetailRow icon={Mail} label="Email" value={candidate.email} href={`mailto:${candidate.email}`} />
+            <DetailRow icon={Phone} label="Phone" value={candidate.phone} href={`tel:${candidate.phone}`} />
+            <DetailRow icon={Briefcase} label="Current role" value={candidate.currentRole} />
+            <DetailRow icon={CalendarClock} label="Experience" value={formatYears(candidate.totalExperienceYears)} />
+            <DetailRow icon={GraduationCap} label="Qualification" value={candidate.qualification} />
+          </dl>
         </section>
 
-        <div className="space-y-6">
-          <section className="card p-5">
-            <h2 className="card-title mb-2 flex items-center gap-2">
-              <UserRound className="size-4 text-brand-600" /> Candidate
-            </h2>
-            <dl className="divide-y divide-slate-100">
-              <DetailRow icon={Mail} label="Email" value={candidate.email} href={`mailto:${candidate.email}`} />
-              <DetailRow icon={Phone} label="Phone" value={candidate.phone} href={`tel:${candidate.phone}`} />
-              <DetailRow icon={Briefcase} label="Current role" value={candidate.currentRole} />
-              <DetailRow icon={CalendarClock} label="Experience" value={formatYears(candidate.totalExperienceYears)} />
-              <DetailRow icon={GraduationCap} label="Qualification" value={candidate.qualification} />
-            </dl>
-          </section>
-
-          <section className="card p-5">
-            <h2 className="card-title mb-2 flex items-center gap-2">
-              <Briefcase className="size-4 text-brand-600" /> Job description
-            </h2>
-            <dl className="divide-y divide-slate-100">
-              <DetailRow icon={Briefcase} label="Title" value={jd.title} />
-              <DetailRow icon={Building2} label="Company" value={jd.company} />
-              <DetailRow icon={CalendarClock} label="Experience" value={formatExperienceRange(jd.experienceMin, jd.experienceMax)} />
-              <DetailRow icon={GraduationCap} label="Qualification" value={jd.qualification} />
-            </dl>
-          </section>
-        </div>
+        <section className="card h-full p-5">
+          <h2 className="card-title mb-2 flex items-center gap-2">
+            <Briefcase className="size-4 text-brand-600" /> Job description
+          </h2>
+          <dl className="divide-y divide-slate-100">
+            <DetailRow icon={Briefcase} label="Title" value={jd.title} />
+            <DetailRow icon={Building2} label="Company" value={jd.company} />
+            <DetailRow icon={CalendarClock} label="Experience" value={formatExperienceRange(jd.experienceMin, jd.experienceMax)} />
+            <DetailRow icon={GraduationCap} label="Qualification" value={jd.qualification} />
+          </dl>
+        </section>
       </div>
 
       <ConfirmDialog
