@@ -4,7 +4,7 @@ Upload a Job Description and a Resume; AI checks every JD skill against the resu
 
 **Live demo:** <https://hirelens-cjp.vercel.app> · API: <https://hirelens-api-s6bk.onrender.com/api/health>
 
-**Project report:** [Project Report - HireLens.pdf](Documentation/Project%20Report/Project%20Report%20-%20HireLens.pdf) (editable Word files in [Documentation/Project Report](Documentation/Project%20Report)) · [Presentation](https://claude.ai/artifact/NggRxdnabACFphGNU6FTSR) · Team Coders Janta Party (CJP): Siddhi Singh, Hardik Srivastava, Ayush Srivastava
+**Project report:** [Project Report - HireLens.pdf](Documentation/Project%20Report/Project%20Report%20-%20HireLens.pdf) (editable Word files in [Documentation/Project Report](Documentation/Project%20Report)) · Presentation: [PDF](Documentation/Project%20Report/PPT%20-%20HireLens.pdf), [PowerPoint](Documentation/Project%20Report/PPT%20-%20HireLens.pptx) · [Viva Q&A](Documentation/Project%20Report/Viva%20Q%26A%20-%20HireLens.pdf) · Team Coders Janta Party (CJP): Siddhi Singh, Hardik Srivastava, Ayush Srivastava
 
 > The API runs on Render's free plan and sleeps after 15 minutes idle, so the first request can take up to ~50 seconds. Open the API link above first to wake it up.
 
