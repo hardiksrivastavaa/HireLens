@@ -67,10 +67,32 @@
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
       }
     </script>
+    <style>
+      .boot-loader { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; background: radial-gradient(ellipse at center, #eef4ff, #fff 60%); }
+      .boot-spinner { position: relative; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; }
+      .boot-ring { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0deg, #8fb5ff 90deg, #2149eb 250deg, transparent 360deg); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px)); mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px)); animation: boot-spin 0.9s linear infinite; }
+      .boot-bar { position: relative; width: 144px; height: 4px; overflow: hidden; border-radius: 999px; background: #dae6ff; }
+      .boot-bar span { position: absolute; top: 0; bottom: 0; width: 40%; border-radius: 999px; background: linear-gradient(90deg, #5a8cfc, #2149eb); animation: boot-bar 1.3s ease-in-out infinite; }
+      @keyframes boot-spin { to { transform: rotate(360deg); } }
+      @keyframes boot-bar { from { left: -40%; } to { left: 100%; } }
+    </style>
   </head>
   <body>
     <noscript>HireLens needs JavaScript to run. Please enable it in your browser.</noscript>
-    <div id="root"></div>
+    <!-- Shown until the app's JavaScript loads; React replaces it. Matches components/PageLoader.jsx. -->
+    <div id="root">
+      <div class="boot-loader" role="status" aria-label="Loading HireLens">
+        <div class="boot-spinner">
+          <span class="boot-ring"></span>
+          <svg viewBox="0 0 32 32" width="36" height="36" aria-hidden="true">
+            <rect width="32" height="32" rx="9" fill="#2149eb" />
+            <circle cx="15" cy="15" r="5.6" fill="none" stroke="#fff" stroke-width="2.4" />
+            <path d="M19.2 19.2l4.6 4.6" stroke="#fff" stroke-width="2.6" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div class="boot-bar"><span></span></div>
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

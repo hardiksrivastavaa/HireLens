@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { FilePlus2, History, LayoutDashboard, Scale, X } from 'lucide-react';
+import { FilePlus2, FolderOpen, History, LayoutDashboard, Scale, X } from 'lucide-react';
 import Logo from './Logo.jsx';
 import Avatar from './Avatar.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -8,6 +8,7 @@ const LINKS = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/compare', label: 'New Comparison', icon: FilePlus2 },
   { to: '/history', label: 'History', icon: History },
+  { to: '/saved', label: 'Saved documents', icon: FolderOpen },
 ];
 
 const HELP_LINKS = [{ to: '/how-scores-work', label: 'How scores work', icon: Scale }];

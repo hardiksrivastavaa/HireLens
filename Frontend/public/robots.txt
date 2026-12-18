@@ -4,6 +4,7 @@ Allow: /
 Disallow: /dashboard
 Disallow: /compare
 Disallow: /history
+Disallow: /saved
 Disallow: /comparisons/
 Disallow: /how-scores-work
 

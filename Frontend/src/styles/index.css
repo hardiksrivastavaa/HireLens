@@ -25,6 +25,25 @@
   --animate-fade-in: fade-in 0.3s ease-out both;
   --animate-pop-in: pop-in 0.2s ease-out both;
 
+  /* Page loader (components/PageLoader.jsx). loader-show waits 150 ms, so fast
+     loads never flash a loader. */
+  --animate-loader-spin: loader-spin 0.9s linear infinite;
+  --animate-loader-bar: loader-bar 1.3s ease-in-out infinite;
+  --animate-loader-glow: loader-glow 1.8s ease-in-out infinite;
+  --animate-loader-show: fade-in 0.25s ease-out 0.15s both;
+
+  @keyframes loader-spin {
+    to { transform: rotate(360deg); }
+  }
+  @keyframes loader-bar {
+    from { left: -40%; }
+    to { left: 100%; }
+  }
+  @keyframes loader-glow {
+    0%, 100% { opacity: 0.35; transform: scale(0.9); }
+    50% { opacity: 0.8; transform: scale(1.05); }
+  }
+
   /* Opacity only: a transform here would break position: fixed inside pages */
   @keyframes fade-in {
     from { opacity: 0; }

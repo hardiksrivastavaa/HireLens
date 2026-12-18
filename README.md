@@ -109,7 +109,7 @@ Sign-up, sign-in and sign-out happen in Clerk on the frontend. Every API call se
 | POST | `/api/comparisons` | Yes | Multipart: `jdFile`, `jdText` or `jdFromId` (a saved JD), plus `resumeFile` or `resumeFromId` (a saved resume). At least one side must be new. |
 | GET | `/api/comparisons` | Yes | `search`, `verdict` (all/strong/average/weak), `minScore`, `maxScore`, `sort` (newest/score_desc/score_asc), `page`, `limit` |
 | GET | `/api/comparisons/stats` | Yes | Totals, average, verdict counts, 5 most recent |
-| GET | `/api/comparisons/saved?kind=jd\|resume` | Yes | JDs or resumes from earlier comparisons, each listed once |
+| GET | `/api/comparisons/saved?kind=jd\|resume` | Yes | JDs or resumes from earlier comparisons, each listed once, with use count, best score and file link (used by the Saved documents page) |
 | GET | `/api/comparisons/:id` | Yes | One comparison (another user's → 404) |
 | DELETE | `/api/comparisons/:id` | Yes | Delete record + Cloudinary files |
 

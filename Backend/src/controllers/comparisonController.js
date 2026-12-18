@@ -190,13 +190,14 @@ export const getStats = asyncHandler(async (req, res) => {
 });
 
 // GET /api/comparisons/saved?kind=jd|resume
-// The JDs or resumes from the user's earlier comparisons, newest first, each listed once.
+// The JDs or resumes from the user's earlier comparisons, newest first, each listed once,
+// with how often each was used and its best match score.
 export const listSaved = asyncHandler(async (req, res) => {
   const kind = req.query.kind === 'resume' ? 'resume' : 'jd';
   const fields =
     kind === 'jd'
-      ? 'jd.title jd.company jd.source jd.text jd.file.publicId jd.file.originalName createdAt'
-      : 'candidate.name candidate.currentRole candidate.file.publicId candidate.file.originalName createdAt';
+      ? 'jd.title jd.company jd.source jd.text jd.file createdAt result.score'
+      : 'candidate.name candidate.currentRole candidate.file createdAt result.score';
 
   const rows = await Comparison.find({ user: req.user._id }).sort({ createdAt: -1 }).limit(500).select(fields).lean();
 
@@ -205,8 +206,10 @@ export const listSaved = asyncHandler(async (req, res) => {
     const key = kind === 'jd' ? row.jd.file?.publicId ?? `text:${row.jd.text}` : row.candidate.file?.publicId;
     if (!key) continue;
     if (items.has(key)) {
-      items.get(key).uses += 1;
-      items.get(key).ids.push(row._id);
+      const item = items.get(key);
+      item.uses += 1;
+      item.ids.push(row._id);
+      item.bestScore = Math.max(item.bestScore, row.result.score);
       continue;
     }
     items.set(
@@ -217,7 +220,9 @@ export const listSaved = asyncHandler(async (req, res) => {
             title: row.jd.title || 'Untitled role',
             subtitle: row.jd.company,
             fileName: row.jd.source === 'file' ? row.jd.file?.originalName : 'Pasted text',
+            url: row.jd.file?.url ?? null,
             lastUsed: row.createdAt,
+            bestScore: row.result.score,
             uses: 1,
             ids: [row._id], // every comparison that used this document
           }
@@ -226,7 +231,9 @@ export const listSaved = asyncHandler(async (req, res) => {
             title: row.candidate.name || 'Unnamed candidate',
             subtitle: row.candidate.currentRole,
             fileName: row.candidate.file?.originalName,
+            url: row.candidate.file?.url ?? null,
             lastUsed: row.createdAt,
+            bestScore: row.result.score,
             uses: 1,
             ids: [row._id], // every comparison that used this document
           },
