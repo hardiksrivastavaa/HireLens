@@ -47,19 +47,31 @@ export function checkFileType(file, fieldName) {
   return null;
 }
 
+const optionalId = (value) => (typeof value === 'string' && value.trim() ? value.trim() : null);
+
 /**
  * Validates the inputs of a new comparison.
  * `files` is multer's req.files ({ jdFile?: [file], resumeFile?: [file] }).
- * Returns { error } or { jdFile, jdText, resumeFile, jdSource }.
+ * Instead of a new JD or resume, the body can name an earlier comparison whose
+ * JD (jdFromId) or resume (resumeFromId) should be used again.
+ * Returns { error } or { jdFile, jdText, resumeFile, jdSource, jdFromId, resumeFromId }.
  * When both a JD file and JD text are sent, the file wins (as the UI says).
  */
 export function validateComparisonInput(files = {}, body = {}) {
   const jdFile = files.jdFile?.[0] ?? null;
   const resumeFile = files.resumeFile?.[0] ?? null;
   const jdText = typeof body.jdText === 'string' ? body.jdText.trim() : '';
+  const jdFromId = jdFile || jdText ? null : optionalId(body.jdFromId);
+  const resumeFromId = resumeFile ? null : optionalId(body.resumeFromId);
 
-  if (!resumeFile) return { error: 'Please upload a resume (PDF or DOCX)' };
-  if (!jdFile && !jdText) return { error: 'Please upload a job description or paste its text' };
+  if (jdFromId && resumeFromId) return { error: 'Add a new job description or a new resume to compare' };
+  if (!resumeFile && !resumeFromId) return { error: 'Please upload a resume (PDF or DOCX)' };
+  if (!jdFile && !jdText && !jdFromId) return { error: 'Please upload a job description or paste its text' };
+
+  if (jdFromId) {
+    const resumeError = checkFileType(resumeFile, 'resumeFile');
+    return resumeError ? { error: resumeError } : { jdFromId, resumeFile, resumeFromId: null };
+  }
 
   if (jdFile) {
     const jdError = checkFileType(jdFile, 'jdFile');
@@ -70,12 +82,16 @@ export function validateComparisonInput(files = {}, body = {}) {
     };
   }
 
-  const resumeError = checkFileType(resumeFile, 'resumeFile');
-  if (resumeError) return { error: resumeError };
+  if (resumeFile) {
+    const resumeError = checkFileType(resumeFile, 'resumeFile');
+    if (resumeError) return { error: resumeError };
+  }
 
   return {
     jdFile,
     resumeFile,
+    resumeFromId,
+    jdFromId: null,
     jdText: jdFile ? null : jdText,
     jdSource: jdFile ? 'file' : 'text',
   };

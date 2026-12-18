@@ -1,4 +1,5 @@
 import { v2 as cloudinary } from 'cloudinary';
+import { AppError } from '../utils/errorHandler.js';
 
 let configured = false;
 
@@ -47,4 +48,23 @@ export async function deleteFile(publicId) {
   if (!publicId) return;
   ensureConfigured();
   await cloudinary.uploader.destroy(publicId, { resource_type: 'raw' });
+}
+
+/**
+ * Downloads a file we stored earlier ({ url, originalName }) back into memory,
+ * shaped like a multer file, so a saved JD or resume can be analysed again.
+ * The URL always comes from our own database, never from the request.
+ */
+export async function downloadFile(saved) {
+  let response;
+  try {
+    response = await fetch(saved.url, { signal: AbortSignal.timeout(20_000) });
+  } catch {
+    response = null;
+  }
+  if (!response?.ok) {
+    throw new AppError('Could not open the saved file. Please upload it again.', 502);
+  }
+  const buffer = Buffer.from(await response.arrayBuffer());
+  return { buffer, originalname: saved.originalName || 'document.pdf', size: buffer.length };
 }

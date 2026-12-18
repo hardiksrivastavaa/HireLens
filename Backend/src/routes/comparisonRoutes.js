@@ -3,6 +3,7 @@ import {
   createComparison,
   listComparisons,
   getStats,
+  listSaved,
   getComparison,
   deleteComparison,
 } from '../controllers/comparisonController.js';
@@ -19,8 +20,9 @@ router
   .post(comparisonLimiter, comparisonUpload, createComparison)
   .get(listComparisons);
 
-// Must come before "/:id" so "stats" is not read as an id.
+// Must come before "/:id" so "stats" and "saved" are not read as ids.
 router.get('/stats', getStats);
+router.get('/saved', listSaved);
 
 router.route('/:id').get(getComparison).delete(deleteComparison);
 

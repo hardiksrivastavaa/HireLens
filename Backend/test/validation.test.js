@@ -77,3 +77,44 @@ describe('validateComparisonInput', () => {
     assert.match(result.error, /5 MB/);
   });
 });
+
+describe('validateComparisonInput with a saved JD or resume', () => {
+  const savedId = '665f1c2b9a1b2c3d4e5f6a7b';
+
+  test('accepts a saved JD with a new resume', () => {
+    const result = validateComparisonInput({ resumeFile: [resume] }, { jdFromId: savedId });
+    assert.equal(result.error, undefined);
+    assert.equal(result.jdFromId, savedId);
+    assert.equal(result.resumeFile, resume);
+  });
+
+  test('accepts a saved resume with a new JD', () => {
+    const result = validateComparisonInput({}, { jdText: longJdText, resumeFromId: savedId });
+    assert.equal(result.error, undefined);
+    assert.equal(result.resumeFromId, savedId);
+    assert.equal(result.jdSource, 'text');
+  });
+
+  test('rejects a saved JD and a saved resume together', () => {
+    const result = validateComparisonInput({}, { jdFromId: savedId, resumeFromId: savedId });
+    assert.match(result.error, /new job description or a new resume/i);
+  });
+
+  test('a new JD wins over a saved one', () => {
+    const result = validateComparisonInput({ resumeFile: [resume] }, { jdText: longJdText, jdFromId: savedId });
+    assert.equal(result.jdFromId, null);
+    assert.equal(result.jdSource, 'text');
+  });
+
+  test('a new resume wins over a saved one', () => {
+    const result = validateComparisonInput({ resumeFile: [resume] }, { jdText: longJdText, resumeFromId: savedId });
+    assert.equal(result.resumeFromId, null);
+    assert.equal(result.resumeFile, resume);
+  });
+
+  test('still checks the type of a new resume used with a saved JD', () => {
+    const bad = fakeFile('resume.txt', 'text/plain');
+    const result = validateComparisonInput({ resumeFile: [bad] }, { jdFromId: savedId });
+    assert.match(result.error, /resume must be/i);
+  });
+});

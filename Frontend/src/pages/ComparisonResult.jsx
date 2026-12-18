@@ -9,6 +9,7 @@ import {
   Download,
   FileSearch,
   FileUser,
+  FilePlus2,
   GraduationCap,
   Info,
   Lightbulb,
@@ -17,6 +18,7 @@ import {
   Sparkles,
   Trash2,
   UserRound,
+  UserRoundPlus,
 } from 'lucide-react';
 import ScoreRing from '../components/ScoreRing.jsx';
 import VerdictBadge from '../components/VerdictBadge.jsx';
@@ -247,6 +249,10 @@ export default function ComparisonResult() {
           <IconAction icon={FileUser} label="View resume" tone="blue" href={candidate.file.url} />
           {jd.file?.url && <IconAction icon={FileSearch} label="View JD" tone="violet" href={jd.file.url} />}
           <IconAction icon={Download} label="Download report" tone="green" onClick={handleDownload} />
+          <span className="mx-0.5 h-6 w-px bg-slate-200" aria-hidden="true" />
+          {/* Compare again, reusing this JD or this resume */}
+          <IconAction icon={UserRoundPlus} label="New resume, same JD" tone="amber" to={`/compare?jdFrom=${comparison._id}`} />
+          <IconAction icon={FilePlus2} label="New JD, same resume" tone="sky" to={`/compare?resumeFrom=${comparison._id}`} />
           <span className="mx-0.5 h-6 w-px bg-slate-200" aria-hidden="true" />
           <IconAction icon={Trash2} label="Delete comparison" tone="red" onClick={() => setConfirmOpen(true)} />
         </div>

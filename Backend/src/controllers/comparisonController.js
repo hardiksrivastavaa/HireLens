@@ -4,7 +4,7 @@ import { AppError, asyncHandler } from '../utils/errorHandler.js';
 import { validateComparisonInput, listQuerySchema, firstZodMessage } from '../utils/validators.js';
 import { calculateScore } from '../utils/scoreCalculator.js';
 import { analyzeMatch } from '../services/ai/matchService.js';
-import { uploadBuffer, deleteFile } from '../config/cloudinary.js';
+import { uploadBuffer, deleteFile, downloadFile } from '../config/cloudinary.js';
 
 const VERDICT_FILTER = {
   strong: 'Strong Match',
@@ -24,18 +24,36 @@ const LIST_FIELDS = 'candidate.name jd.title jd.company result.score result.verd
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** Finds one comparison owned by the user, or throws 404 (also for other users' ids). */
-async function findOwnComparison(id, userId) {
-  if (!mongoose.isValidObjectId(id)) throw new AppError('Comparison not found', 404);
+async function findOwnComparison(id, userId, notFoundMessage = 'Comparison not found') {
+  if (!mongoose.isValidObjectId(id)) throw new AppError(notFoundMessage, 404);
   const comparison = await Comparison.findOne({ _id: id, user: userId });
-  if (!comparison) throw new AppError('Comparison not found', 404);
+  if (!comparison) throw new AppError(notFoundMessage, 404);
   return comparison;
 }
 
-/** Uploads both files; if one fails, removes the other so nothing is left behind. */
+/**
+ * Fills in a saved JD or resume (from one of the user's earlier comparisons).
+ * The saved file is downloaded again for the AI, and its Cloudinary file is reused,
+ * not uploaded a second time.
+ */
+async function withSavedDocuments(input, userId) {
+  if (input.jdFromId) {
+    const { jd } = await findOwnComparison(input.jdFromId, userId, 'Saved job description not found');
+    if (jd.source === 'text') return { ...input, jdSource: 'text', jdText: jd.text };
+    return { ...input, jdSource: 'file', jdFile: await downloadFile(jd.file), savedJdFile: jd.file };
+  }
+  if (input.resumeFromId) {
+    const { candidate } = await findOwnComparison(input.resumeFromId, userId, 'Saved resume not found');
+    return { ...input, resumeFile: await downloadFile(candidate.file), savedResumeFile: candidate.file };
+  }
+  return input;
+}
+
+/** Uploads the new files (null = nothing to upload); if one fails, removes the other. */
 async function uploadFiles(jdFile, resumeFile) {
   const uploads = await Promise.allSettled([
     jdFile ? uploadBuffer(jdFile, 'jds') : Promise.resolve(null),
-    uploadBuffer(resumeFile, 'resumes'),
+    resumeFile ? uploadBuffer(resumeFile, 'resumes') : Promise.resolve(null),
   ]);
 
   const failed = uploads.find((u) => u.status === 'rejected');
@@ -53,9 +71,10 @@ async function uploadFiles(jdFile, resumeFile) {
 export const createComparison = asyncHandler(async (req, res) => {
   const startedAt = Date.now();
 
-  // 1. Validate
-  const input = validateComparisonInput(req.files, req.body);
-  if (input.error) throw new AppError(input.error, 400);
+  // 1. Validate, then load a saved JD or resume if one was picked
+  const checked = validateComparisonInput(req.files, req.body);
+  if (checked.error) throw new AppError(checked.error, 400);
+  const input = await withSavedDocuments(checked, req.user._id);
 
   // 2–3. One Gemini call (rejects non-JD / non-resume files)
   const analysis = await analyzeMatch(input);
@@ -69,8 +88,13 @@ export const createComparison = asyncHandler(async (req, res) => {
     qualificationFit: analysis.qualificationFit,
   });
 
-  // 5. Upload files only after the AI succeeded
-  const { jdUpload, resumeUpload } = await uploadFiles(input.jdFile, input.resumeFile);
+  // 5. Upload new files only after the AI succeeded (a saved file is reused as it is)
+  const uploaded = await uploadFiles(
+    input.savedJdFile ? null : input.jdFile,
+    input.savedResumeFile ? null : input.resumeFile,
+  );
+  const jdUpload = input.savedJdFile ?? uploaded.jdUpload;
+  const resumeUpload = input.savedResumeFile ?? uploaded.resumeUpload;
 
   // 6. Save
   try {
@@ -93,7 +117,7 @@ export const createComparison = asyncHandler(async (req, res) => {
     });
     res.status(201).json({ success: true, comparison });
   } catch (error) {
-    await Promise.allSettled([deleteFile(jdUpload?.publicId), deleteFile(resumeUpload.publicId)]);
+    await Promise.allSettled([deleteFile(uploaded.jdUpload?.publicId), deleteFile(uploaded.resumeUpload?.publicId)]);
     throw error;
   }
 });
@@ -165,6 +189,53 @@ export const getStats = asyncHandler(async (req, res) => {
   });
 });
 
+// GET /api/comparisons/saved?kind=jd|resume
+// The JDs or resumes from the user's earlier comparisons, newest first, each listed once.
+export const listSaved = asyncHandler(async (req, res) => {
+  const kind = req.query.kind === 'resume' ? 'resume' : 'jd';
+  const fields =
+    kind === 'jd'
+      ? 'jd.title jd.company jd.source jd.text jd.file.publicId jd.file.originalName createdAt'
+      : 'candidate.name candidate.currentRole candidate.file.publicId candidate.file.originalName createdAt';
+
+  const rows = await Comparison.find({ user: req.user._id }).sort({ createdAt: -1 }).limit(500).select(fields).lean();
+
+  const items = new Map();
+  for (const row of rows) {
+    const key = kind === 'jd' ? row.jd.file?.publicId ?? `text:${row.jd.text}` : row.candidate.file?.publicId;
+    if (!key) continue;
+    if (items.has(key)) {
+      items.get(key).uses += 1;
+      items.get(key).ids.push(row._id);
+      continue;
+    }
+    items.set(
+      key,
+      kind === 'jd'
+        ? {
+            id: row._id,
+            title: row.jd.title || 'Untitled role',
+            subtitle: row.jd.company,
+            fileName: row.jd.source === 'file' ? row.jd.file?.originalName : 'Pasted text',
+            lastUsed: row.createdAt,
+            uses: 1,
+            ids: [row._id], // every comparison that used this document
+          }
+        : {
+            id: row._id,
+            title: row.candidate.name || 'Unnamed candidate',
+            subtitle: row.candidate.currentRole,
+            fileName: row.candidate.file?.originalName,
+            lastUsed: row.createdAt,
+            uses: 1,
+            ids: [row._id], // every comparison that used this document
+          },
+    );
+  }
+
+  res.json({ success: true, items: [...items.values()] });
+});
+
 // GET /api/comparisons/:id
 export const getComparison = asyncHandler(async (req, res) => {
   const comparison = await findOwnComparison(req.params.id, req.user._id);
@@ -175,10 +246,18 @@ export const getComparison = asyncHandler(async (req, res) => {
 export const deleteComparison = asyncHandler(async (req, res) => {
   const comparison = await findOwnComparison(req.params.id, req.user._id);
 
-  await Promise.all([
-    deleteFile(comparison.jd.file?.publicId),
-    deleteFile(comparison.candidate.file?.publicId),
-  ]);
+  // A saved JD or resume can be shared by several comparisons: keep the file
+  // while another comparison still uses it.
+  const stillUsed = (publicId) =>
+    Comparison.exists({
+      _id: { $ne: comparison._id },
+      $or: [{ 'jd.file.publicId': publicId }, { 'candidate.file.publicId': publicId }],
+    });
+  const deleteIfUnused = async (publicId) => {
+    if (publicId && !(await stillUsed(publicId))) await deleteFile(publicId);
+  };
+
+  await Promise.all([deleteIfUnused(comparison.jd.file?.publicId), deleteIfUnused(comparison.candidate.file?.publicId)]);
   await comparison.deleteOne();
 
   res.json({ success: true, message: 'Comparison deleted' });
