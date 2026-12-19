@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   Briefcase,
   Building2,
   ExternalLink,
+  FilePlus2,
   FileText,
-  FolderOpen,
   History as HistoryIcon,
   Search,
   UserRound,
@@ -20,6 +20,7 @@ import useDocumentTitle from '../hooks/useDocumentTitle.js';
 const TABS = {
   jd: {
     label: 'Job descriptions',
+    description: 'Every job description you have compared, ready to screen a new resume against.',
     icon: Briefcase,
     noun: 'job description',
     search: 'Search by role, company or file',
@@ -31,6 +32,7 @@ const TABS = {
   },
   resume: {
     label: 'Resumes',
+    description: 'Every resume you have screened, ready to match to a new job description.',
     icon: UserRound,
     noun: 'resume',
     search: 'Search by candidate, role or file',
@@ -134,81 +136,57 @@ function SavedCard({ item, tab }) {
   );
 }
 
-export default function SavedDocuments() {
-  useDocumentTitle('Saved documents');
-  const [params, setParams] = useSearchParams();
-  const tab = params.get('tab') === 'resumes' ? 'resume' : 'jd';
+/** The saved resumes (kind "resume") or job descriptions (kind "jd"), each on its own page. */
+export default function SavedDocuments({ kind }) {
+  const tab = kind === 'resume' ? 'resume' : 'jd';
   const config = TABS[tab];
+  useDocumentTitle(config.label);
 
-  const [data, setData] = useState({ jd: null, resume: null });
+  const [items, setItems] = useState(null);
   const [error, setError] = useState('');
   const [query, setQuery] = useState('');
 
-  // Load both lists once, so the tab counts are right away correct.
   useEffect(() => {
     let active = true;
-    Promise.all([listSaved('jd'), listSaved('resume')])
-      .then(([jd, resume]) => active && setData({ jd, resume }))
-      .catch((err) => active && setError(getErrorMessage(err, 'Could not load your saved documents.')));
+    listSaved(tab)
+      .then((list) => active && setItems(list))
+      .catch((err) => active && setError(getErrorMessage(err, `Could not load your saved ${config.label.toLowerCase()}.`)));
     return () => {
       active = false;
     };
-  }, []);
+  }, [tab, config.label]);
 
-  const items = data[tab];
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!items || !q) return items ?? [];
     return items.filter((item) => [item.title, item.subtitle, item.fileName].some((field) => field?.toLowerCase().includes(q)));
   }, [items, query]);
 
-  function selectTab(next) {
-    setQuery('');
-    setParams(next === 'resume' ? { tab: 'resumes' } : {}, { replace: true });
-  }
-
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Saved documents"
-        description="Every job description and resume you have compared, ready to use again."
+        title={
+          <span className="flex items-center gap-2">
+            {config.label}
+            {items && (
+              <span className="rounded-full bg-brand-50 px-2 py-0.5 text-sm font-medium text-brand-700">{items.length}</span>
+            )}
+          </span>
+        }
+        description={config.description}
         actions={
           <Link to="/compare" className="btn btn-secondary">
-            <FolderOpen className="size-4" /> New comparison
+            <FilePlus2 className="size-4" /> New comparison
           </Link>
         }
       />
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="inline-flex rounded-lg bg-slate-100 p-1" role="tablist">
-          {Object.entries(TABS).map(([key, { label, icon: Icon }]) => (
-            <button
-              key={key}
-              type="button"
-              role="tab"
-              aria-selected={tab === key}
-              onClick={() => selectTab(key)}
-              className={`flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium whitespace-nowrap transition ${
-                tab === key ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'
-              }`}
-            >
-              <Icon className="size-4" /> {label}
-              {data[key] && (
-                <span className={`rounded-full px-1.5 text-xs ${tab === key ? 'bg-brand-50 text-brand-700' : 'bg-slate-200 text-slate-600'}`}>
-                  {data[key].length}
-                </span>
-              )}
-            </button>
-          ))}
+      {items?.length > 0 && (
+        <div className="relative sm:w-80">
+          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400" />
+          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={config.search} className="input pl-9" />
         </div>
-
-        {items?.length > 0 && (
-          <div className="relative sm:w-72">
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400" />
-            <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={config.search} className="input pl-9" />
-          </div>
-        )}
-      </div>
+      )}
 
       {error ? (
         <p className="card p-5 text-sm text-red-700">{error}</p>

@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
+import { Navigate, Outlet, Route, Routes, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import AppLayout from '../components/AppLayout.jsx';
 import { FullPageLoader } from '../components/PageLoader.jsx';
@@ -21,6 +21,12 @@ function ProtectedRoute() {
   const { isSignedIn, checking } = useAuth();
   if (checking) return <FullPageLoader />;
   return isSignedIn ? <Outlet /> : <Navigate to="/login" replace />;
+}
+
+/** The old tabbed /saved page was split in two: keep its links working. */
+function SavedRedirect() {
+  const [params] = useSearchParams();
+  return <Navigate to={params.get('tab') === 'resumes' ? '/resumes' : '/job-descriptions'} replace />;
 }
 
 /** Only for logged-out users; others go to the dashboard. */
@@ -48,7 +54,10 @@ export default function AppRoutes() {
             <Route path="/compare" element={<NewComparison />} />
             <Route path="/comparisons/:id" element={<ComparisonResult />} />
             <Route path="/history" element={<History />} />
-            <Route path="/saved" element={<SavedDocuments />} />
+            {/* key: a fresh page (list, search) when moving between the two */}
+            <Route path="/resumes" element={<SavedDocuments key="resume" kind="resume" />} />
+            <Route path="/job-descriptions" element={<SavedDocuments key="jd" kind="jd" />} />
+            <Route path="/saved" element={<SavedRedirect />} />
             <Route path="/how-scores-work" element={<HowScoresWork />} />
           </Route>
         </Route>

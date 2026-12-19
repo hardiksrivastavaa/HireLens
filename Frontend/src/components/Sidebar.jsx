@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { FilePlus2, FolderOpen, History, LayoutDashboard, Scale, X } from 'lucide-react';
+import { Briefcase, FilePlus2, History, LayoutDashboard, Scale, UserRound, X } from 'lucide-react';
 import Logo from './Logo.jsx';
 import Avatar from './Avatar.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -8,7 +8,12 @@ const LINKS = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/compare', label: 'New Comparison', icon: FilePlus2 },
   { to: '/history', label: 'History', icon: History },
-  { to: '/saved', label: 'Saved documents', icon: FolderOpen },
+];
+
+// The documents used in earlier comparisons, ready to reuse.
+const LIBRARY_LINKS = [
+  { to: '/resumes', label: 'Resumes', icon: UserRound },
+  { to: '/job-descriptions', label: 'Job descriptions', icon: Briefcase },
 ];
 
 const HELP_LINKS = [{ to: '/how-scores-work', label: 'How scores work', icon: Scale }];
@@ -66,6 +71,13 @@ export default function Sidebar({ open, onClose }) {
           <p className="eyebrow mb-2 px-3 text-[11px] text-slate-400">Workspace</p>
           <div className="flex flex-col gap-0.5">
             {LINKS.map((link) => (
+              <NavItem key={link.to} {...link} onClick={onClose} />
+            ))}
+          </div>
+
+          <p className="eyebrow mt-6 mb-2 px-3 text-[11px] text-slate-400">Library</p>
+          <div className="flex flex-col gap-0.5">
+            {LIBRARY_LINKS.map((link) => (
               <NavItem key={link.to} {...link} onClick={onClose} />
             ))}
           </div>
