@@ -152,15 +152,15 @@ export default function Dashboard() {
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
         <div className="col-span-2 lg:col-span-1">
-          <StatCard label="Comparisons" value={total} hint="All time" icon={Files} loading={loading} />
+          <StatCard label="Comparisons" value={total} hint="All time" icon={Files} loading={loading} to="/history" linkLabel="View all comparisons" />
         </div>
         <div className="col-span-2 lg:col-span-1">
           <StatCard label="Average score" value={stats?.averageScore ?? 0} suffix="/100" share={stats?.averageScore ?? 0} icon={Gauge} loading={loading} />
         </div>
-        <StatCard label="Strong" value={counts.strong} share={share(counts.strong)} hint={`${share(counts.strong)}% of total`} icon={ThumbsUp} accent="bg-emerald-50 text-emerald-600" bar="bg-emerald-500" loading={loading} />
-        <StatCard label="Average" value={counts.average} share={share(counts.average)} hint={`${share(counts.average)}% of total`} icon={Scale} accent="bg-amber-50 text-amber-600" bar="bg-amber-500" loading={loading} />
+        <StatCard label="Strong" value={counts.strong} share={share(counts.strong)} hint={`${share(counts.strong)}% of total`} icon={ThumbsUp} accent="bg-emerald-50 text-emerald-600" bar="bg-emerald-500" loading={loading} to="/history?verdict=strong" linkLabel="View strong matches" />
+        <StatCard label="Average" value={counts.average} share={share(counts.average)} hint={`${share(counts.average)}% of total`} icon={Scale} accent="bg-amber-50 text-amber-600" bar="bg-amber-500" loading={loading} to="/history?verdict=average" linkLabel="View average matches" />
         <div className="col-span-2 lg:col-span-1">
-          <StatCard label="Weak" value={counts.weak} share={share(counts.weak)} hint={`${share(counts.weak)}% of total`} icon={ThumbsDown} accent="bg-rose-50 text-rose-600" bar="bg-rose-500" loading={loading} />
+          <StatCard label="Weak" value={counts.weak} share={share(counts.weak)} hint={`${share(counts.weak)}% of total`} icon={ThumbsDown} accent="bg-rose-50 text-rose-600" bar="bg-rose-500" loading={loading} to="/history?verdict=weak" linkLabel="View weak matches" />
         </div>
       </div>
 

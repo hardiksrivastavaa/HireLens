@@ -1,11 +1,28 @@
+import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
+
 /**
  * One KPI tile. `share` (0–100) draws a thin bar under the number.
+ * With `to`, the whole tile is a link (e.g. to the History page with a filter).
  */
-export default function StatCard({ label, value, suffix, hint, icon: Icon, accent = 'bg-brand-50 text-brand-600', bar = 'bg-brand-500', share, loading }) {
+export default function StatCard({ label, value, suffix, hint, icon: Icon, accent = 'bg-brand-50 text-brand-600', bar = 'bg-brand-500', share, loading, to, linkLabel }) {
+  const Wrapper = to ? Link : 'div';
+  const linkProps = to
+    ? {
+        to,
+        'aria-label': linkLabel ?? label,
+        className:
+          'card group block h-full p-5 transition-all duration-150 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 active:translate-y-0',
+      }
+    : { className: 'card h-full p-5' };
+
   return (
-    <div className="card p-5">
+    <Wrapper {...linkProps}>
       <div className="flex items-start justify-between gap-3">
-        <p className="text-sm font-medium text-slate-500">{label}</p>
+        <p className="flex items-center gap-1 text-sm font-medium text-slate-500">
+          {label}
+          {to && <ArrowRight className="size-3.5 -translate-x-1 opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100" />}
+        </p>
         <span className={`flex size-9 shrink-0 items-center justify-center rounded-lg ${accent}`}>
           <Icon className="size-[18px]" />
         </span>
@@ -29,6 +46,6 @@ export default function StatCard({ label, value, suffix, hint, icon: Icon, accen
           {hint && <p className="mt-2 text-xs text-slate-500">{hint}</p>}
         </>
       )}
-    </div>
+    </Wrapper>
   );
 }
