@@ -53,7 +53,8 @@ const optionalId = (value) => (typeof value === 'string' && value.trim() ? value
  * Validates the inputs of a new comparison.
  * `files` is multer's req.files ({ jdFile?: [file], resumeFile?: [file] }).
  * Instead of a new JD or resume, the body can name an earlier comparison whose
- * JD (jdFromId) or resume (resumeFromId) should be used again.
+ * JD (jdFromId) or resume (resumeFromId) should be used again. Both sides can be
+ * saved ones, to compare a saved JD with a saved resume.
  * Returns { error } or { jdFile, jdText, resumeFile, jdSource, jdFromId, resumeFromId }.
  * When both a JD file and JD text are sent, the file wins (as the UI says).
  */
@@ -64,19 +65,13 @@ export function validateComparisonInput(files = {}, body = {}) {
   const jdFromId = jdFile || jdText ? null : optionalId(body.jdFromId);
   const resumeFromId = resumeFile ? null : optionalId(body.resumeFromId);
 
-  if (jdFromId && resumeFromId) return { error: 'Add a new job description or a new resume to compare' };
   if (!resumeFile && !resumeFromId) return { error: 'Please upload a resume (PDF or DOCX)' };
   if (!jdFile && !jdText && !jdFromId) return { error: 'Please upload a job description or paste its text' };
-
-  if (jdFromId) {
-    const resumeError = checkFileType(resumeFile, 'resumeFile');
-    return resumeError ? { error: resumeError } : { jdFromId, resumeFile, resumeFromId: null };
-  }
 
   if (jdFile) {
     const jdError = checkFileType(jdFile, 'jdFile');
     if (jdError) return { error: jdError };
-  } else if (jdText.length < JD_TEXT_MIN || jdText.length > JD_TEXT_MAX) {
+  } else if (!jdFromId && (jdText.length < JD_TEXT_MIN || jdText.length > JD_TEXT_MAX)) {
     return {
       error: `Job description text must be ${JD_TEXT_MIN} to ${JD_TEXT_MAX.toLocaleString('en-US')} characters`,
     };
@@ -87,12 +82,13 @@ export function validateComparisonInput(files = {}, body = {}) {
     if (resumeError) return { error: resumeError };
   }
 
+  // A saved JD's source (file or text) is filled in when it is loaded.
   return {
     jdFile,
     resumeFile,
+    jdFromId,
     resumeFromId,
-    jdFromId: null,
-    jdText: jdFile ? null : jdText,
-    jdSource: jdFile ? 'file' : 'text',
+    jdText: jdFile || jdFromId ? null : jdText,
+    jdSource: jdFromId ? null : jdFile ? 'file' : 'text',
   };
 }

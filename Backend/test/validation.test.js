@@ -95,9 +95,19 @@ describe('validateComparisonInput with a saved JD or resume', () => {
     assert.equal(result.jdSource, 'text');
   });
 
-  test('rejects a saved JD and a saved resume together', () => {
-    const result = validateComparisonInput({}, { jdFromId: savedId, resumeFromId: savedId });
-    assert.match(result.error, /new job description or a new resume/i);
+  test('accepts a saved JD and a saved resume together', () => {
+    const otherId = '665f1c2b9a1b2c3d4e5f6a7c';
+    const result = validateComparisonInput({}, { jdFromId: savedId, resumeFromId: otherId });
+    assert.equal(result.error, undefined);
+    assert.equal(result.jdFromId, savedId);
+    assert.equal(result.resumeFromId, otherId);
+    assert.equal(result.jdFile, null);
+    assert.equal(result.resumeFile, null);
+  });
+
+  test('rejects a saved JD with no resume at all', () => {
+    const result = validateComparisonInput({}, { jdFromId: savedId });
+    assert.match(result.error, /resume/i);
   });
 
   test('a new JD wins over a saved one', () => {

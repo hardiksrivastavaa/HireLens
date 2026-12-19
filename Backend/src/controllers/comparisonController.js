@@ -32,21 +32,27 @@ async function findOwnComparison(id, userId, notFoundMessage = 'Comparison not f
 }
 
 /**
- * Fills in a saved JD or resume (from one of the user's earlier comparisons).
- * The saved file is downloaded again for the AI, and its Cloudinary file is reused,
+ * Fills in the saved JD and/or resume (from the user's earlier comparisons).
+ * Each saved file is downloaded again for the AI, and its Cloudinary file is reused,
  * not uploaded a second time.
  */
+async function loadSavedJd(id, userId) {
+  const { jd } = await findOwnComparison(id, userId, 'Saved job description not found');
+  if (jd.source === 'text') return { jdSource: 'text', jdText: jd.text };
+  return { jdSource: 'file', jdFile: await downloadFile(jd.file), savedJdFile: jd.file };
+}
+
+async function loadSavedResume(id, userId) {
+  const { candidate } = await findOwnComparison(id, userId, 'Saved resume not found');
+  return { resumeFile: await downloadFile(candidate.file), savedResumeFile: candidate.file };
+}
+
 async function withSavedDocuments(input, userId) {
-  if (input.jdFromId) {
-    const { jd } = await findOwnComparison(input.jdFromId, userId, 'Saved job description not found');
-    if (jd.source === 'text') return { ...input, jdSource: 'text', jdText: jd.text };
-    return { ...input, jdSource: 'file', jdFile: await downloadFile(jd.file), savedJdFile: jd.file };
-  }
-  if (input.resumeFromId) {
-    const { candidate } = await findOwnComparison(input.resumeFromId, userId, 'Saved resume not found');
-    return { ...input, resumeFile: await downloadFile(candidate.file), savedResumeFile: candidate.file };
-  }
-  return input;
+  const [savedJd, savedResume] = await Promise.all([
+    input.jdFromId ? loadSavedJd(input.jdFromId, userId) : null,
+    input.resumeFromId ? loadSavedResume(input.resumeFromId, userId) : null,
+  ]);
+  return { ...input, ...savedJd, ...savedResume };
 }
 
 /** Uploads the new files (null = nothing to upload); if one fails, removes the other. */

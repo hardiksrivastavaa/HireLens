@@ -35,7 +35,8 @@ const fileRules = (allowed, label) =>
     .test('size', 'File must be 5 MB or smaller', (file) => !file || file.size <= MAX_SIZE);
 
 // jdMode: 'upload' | 'paste' | 'saved'; resumeMode: 'upload' | 'saved'.
-// "saved" reuses the JD or resume of an earlier comparison (jdFromId / resumeFromId).
+// "saved" reuses the JD or resume of an earlier comparison (jdFromId / resumeFromId);
+// both sides can be saved, to compare a saved JD with a saved resume.
 const schema = yup.object({
   jdMode: yup.string(),
   resumeMode: yup.string(),
@@ -132,14 +133,13 @@ const RESUME_TABS = [
 function Tabs({ tabs, value, onChange, disabled }) {
   return (
     <div className="inline-flex w-full rounded-lg bg-slate-100 p-1" role="tablist">
-      {tabs.map(({ value: tab, label, icon: Icon, disabled: tabDisabled, title }) => (
+      {tabs.map(({ value: tab, label, icon: Icon }) => (
         <button
           key={tab}
           type="button"
           role="tab"
-          title={title}
           aria-selected={value === tab}
-          disabled={disabled || tabDisabled}
+          disabled={disabled}
           onClick={() => onChange(tab)}
           className={`flex flex-1 items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-sm font-medium whitespace-nowrap transition disabled:cursor-not-allowed disabled:opacity-50 ${
             value === tab ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'
@@ -207,9 +207,9 @@ export default function NewComparison() {
   const [searchParams] = useSearchParams();
   const [step, setStep] = useState(0);
 
-  // /compare?jdFrom=<id> or ?resumeFrom=<id> opens with that comparison's JD or resume picked.
+  // /compare?jdFrom=<id> and/or ?resumeFrom=<id> opens with that comparison's JD and/or resume picked.
   const jdFrom = searchParams.get('jdFrom');
-  const resumeFrom = jdFrom ? null : searchParams.get('resumeFrom');
+  const resumeFrom = searchParams.get('resumeFrom');
 
   const {
     control,
@@ -256,10 +256,6 @@ export default function NewComparison() {
         ? !errors.jdFile
         : jdTextLength >= JD_TEXT_MIN && jdTextLength <= JD_TEXT_MAX;
   const resumeDone = resumeMode === 'saved' ? Boolean(resumeFromId) : Boolean(resumeFile) && !errors.resumeFile;
-  // A comparison needs at least one new document, so only one side can be "saved".
-  const onlyOneSaved = 'Pick a new document on one side: both cannot be saved ones';
-  const jdTabs = JD_TABS.map((t) => (t.value === 'saved' && resumeMode === 'saved' ? { ...t, disabled: true, title: onlyOneSaved } : t));
-  const resumeTabs = RESUME_TABS.map((t) => (t.value === 'saved' && jdMode === 'saved' ? { ...t, disabled: true, title: onlyOneSaved } : t));
 
   // One request does all the work, so the step text moves on a timer while we wait.
   useEffect(() => {
@@ -306,7 +302,7 @@ export default function NewComparison() {
             done={jdDone}
           />
           <div className="flex flex-1 flex-col gap-4 p-5">
-            <Tabs tabs={jdTabs} value={jdMode} onChange={(mode) => setMode('jdMode', mode)} disabled={isSubmitting} />
+            <Tabs tabs={JD_TABS} value={jdMode} onChange={(mode) => setMode('jdMode', mode)} disabled={isSubmitting} />
 
             {jdMode === 'saved' ? (
               <SavedPicker
@@ -368,7 +364,7 @@ export default function NewComparison() {
             done={resumeDone}
           />
           <div className="flex flex-1 flex-col gap-4 p-5">
-            <Tabs tabs={resumeTabs} value={resumeMode} onChange={(mode) => setMode('resumeMode', mode)} disabled={isSubmitting} />
+            <Tabs tabs={RESUME_TABS} value={resumeMode} onChange={(mode) => setMode('resumeMode', mode)} disabled={isSubmitting} />
 
             {resumeMode === 'saved' ? (
               <SavedPicker
