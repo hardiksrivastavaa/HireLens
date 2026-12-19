@@ -176,13 +176,28 @@ export const getStats = asyncHandler(async (req, res) => {
           strong: { $sum: { $cond: [{ $eq: ['$result.verdict', 'Strong Match'] }, 1, 0] } },
           average: { $sum: { $cond: [{ $eq: ['$result.verdict', 'Average Match'] }, 1, 0] } },
           weak: { $sum: { $cond: [{ $eq: ['$result.verdict', 'Weak Match'] }, 1, 0] } },
+          // Distinct documents, keyed as on the Resumes / Job descriptions pages:
+          // a file by its Cloudinary id, a pasted JD by its text.
+          resumeKeys: { $addToSet: '$candidate.file.publicId' },
+          jdKeys: { $addToSet: { $ifNull: ['$jd.file.publicId', { $concat: ['text:', { $ifNull: ['$jd.text', ''] }] }] } },
+        },
+      },
+      {
+        $project: {
+          total: 1,
+          averageScore: 1,
+          strong: 1,
+          average: 1,
+          weak: 1,
+          resumes: { $size: { $filter: { input: '$resumeKeys', cond: { $ne: ['$$this', null] } } } },
+          jds: { $size: '$jdKeys' },
         },
       },
     ]),
     Comparison.find({ user: userId }).sort({ createdAt: -1 }).limit(5).select(LIST_FIELDS).lean(),
   ]);
 
-  const stats = summary[0] ?? { total: 0, averageScore: 0, strong: 0, average: 0, weak: 0 };
+  const stats = summary[0] ?? { total: 0, averageScore: 0, strong: 0, average: 0, weak: 0, resumes: 0, jds: 0 };
 
   res.json({
     success: true,
@@ -190,6 +205,7 @@ export const getStats = asyncHandler(async (req, res) => {
       total: stats.total,
       averageScore: Math.round(stats.averageScore ?? 0),
       verdictCounts: { strong: stats.strong, average: stats.average, weak: stats.weak },
+      savedCounts: { resumes: stats.resumes, jds: stats.jds },
     },
     recent,
   });

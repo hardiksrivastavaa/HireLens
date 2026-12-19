@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import Chart from 'react-apexcharts';
 import toast from 'react-hot-toast';
 import dayjs from 'dayjs';
-import { ArrowRight, Files, Gauge, Plus, ThumbsDown, ThumbsUp, Scale, Upload, ScanSearch, FileCheck2 } from 'lucide-react';
+import { ArrowRight, Briefcase, Files, Gauge, Plus, ThumbsDown, ThumbsUp, Scale, Upload, ScanSearch, FileCheck2, UserRound } from 'lucide-react';
 import PageHeader from '../components/PageHeader.jsx';
 import StatCard from '../components/StatCard.jsx';
 import EmptyState from '../components/EmptyState.jsx';
@@ -134,6 +134,7 @@ export default function Dashboard() {
   const stats = data?.stats;
   const total = stats?.total ?? 0;
   const counts = stats?.verdictCounts ?? { strong: 0, average: 0, weak: 0 };
+  const saved = stats?.savedCounts ?? { resumes: 0, jds: 0 };
   const share = (n) => (total ? Math.round((n / total) * 100) : 0);
   const isEmpty = !loading && total === 0;
 
@@ -150,13 +151,20 @@ export default function Dashboard() {
         }
       />
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+      {/* Overview: totals and the saved documents */}
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <div className="col-span-2 lg:col-span-1">
           <StatCard label="Comparisons" value={total} hint="All time" icon={Files} loading={loading} to="/history" linkLabel="View all comparisons" />
         </div>
         <div className="col-span-2 lg:col-span-1">
           <StatCard label="Average score" value={stats?.averageScore ?? 0} suffix="/100" share={stats?.averageScore ?? 0} icon={Gauge} loading={loading} />
         </div>
+        <StatCard label="Resumes" value={saved.resumes} hint="Saved to reuse" icon={UserRound} accent="bg-sky-50 text-sky-600" loading={loading} to="/resumes" linkLabel="View saved resumes" />
+        <StatCard label="Job descriptions" shortLabel="JDs" value={saved.jds} hint="Saved to reuse" icon={Briefcase} accent="bg-violet-50 text-violet-600" loading={loading} to="/job-descriptions" linkLabel="View saved job descriptions" />
+      </div>
+
+      {/* Verdicts */}
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
         <StatCard label="Strong" value={counts.strong} share={share(counts.strong)} hint={`${share(counts.strong)}% of total`} icon={ThumbsUp} accent="bg-emerald-50 text-emerald-600" bar="bg-emerald-500" loading={loading} to="/history?verdict=strong" linkLabel="View strong matches" />
         <StatCard label="Average" value={counts.average} share={share(counts.average)} hint={`${share(counts.average)}% of total`} icon={Scale} accent="bg-amber-50 text-amber-600" bar="bg-amber-500" loading={loading} to="/history?verdict=average" linkLabel="View average matches" />
         <div className="col-span-2 lg:col-span-1">

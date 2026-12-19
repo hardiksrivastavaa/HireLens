@@ -4,8 +4,9 @@ import { ArrowRight } from 'lucide-react';
 /**
  * One KPI tile. `share` (0–100) draws a thin bar under the number.
  * With `to`, the whole tile is a link (e.g. to the History page with a filter).
+ * `shortLabel` replaces the label on small screens, where the tile is half width.
  */
-export default function StatCard({ label, value, suffix, hint, icon: Icon, accent = 'bg-brand-50 text-brand-600', bar = 'bg-brand-500', share, loading, to, linkLabel }) {
+export default function StatCard({ label, value, suffix, hint, icon: Icon, accent = 'bg-brand-50 text-brand-600', bar = 'bg-brand-500', share, loading, to, linkLabel, shortLabel }) {
   const Wrapper = to ? Link : 'div';
   const linkProps = to
     ? {
@@ -20,7 +21,14 @@ export default function StatCard({ label, value, suffix, hint, icon: Icon, accen
     <Wrapper {...linkProps}>
       <div className="flex items-start justify-between gap-3">
         <p className="flex items-center gap-1 text-sm font-medium text-slate-500">
-          {label}
+          {shortLabel ? (
+            <>
+              <span className="sm:hidden">{shortLabel}</span>
+              <span className="hidden sm:inline">{label}</span>
+            </>
+          ) : (
+            label
+          )}
           {to && <ArrowRight className="size-3.5 -translate-x-1 opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100" />}
         </p>
         <span className={`flex size-9 shrink-0 items-center justify-center rounded-lg ${accent}`}>

@@ -110,7 +110,7 @@ Sign-up, sign-in and sign-out happen in Clerk on the frontend. Every API call se
 | POST | `/api/webhooks/clerk` | Clerk signature | Clerk webhooks (`user.deleted`) |
 | POST | `/api/comparisons` | Yes | Multipart: `jdFile`, `jdText` or `jdFromId` (a saved JD), plus `resumeFile` or `resumeFromId` (a saved resume). Either side, or both, can be a saved one. |
 | GET | `/api/comparisons` | Yes | `search`, `verdict` (all/strong/average/weak), `minScore`, `maxScore`, `sort` (newest/score_desc/score_asc), `page`, `limit` |
-| GET | `/api/comparisons/stats` | Yes | Totals, average, verdict counts, 5 most recent |
+| GET | `/api/comparisons/stats` | Yes | Totals, average, verdict counts, saved resume and JD counts, 5 most recent |
 | GET | `/api/comparisons/saved?kind=jd\|resume` | Yes | JDs or resumes from earlier comparisons, each listed once, with use count, best score and file link (used by the Resumes and Job descriptions pages) |
 | GET | `/api/comparisons/:id` | Yes | One comparison (another user's → 404) |
 | DELETE | `/api/comparisons/:id` | Yes | Delete record + Cloudinary files |
